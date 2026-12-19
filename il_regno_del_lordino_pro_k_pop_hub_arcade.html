@@ -1,0 +1,2767 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Il Regno del Lordino — K-pop Hub & Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sky-bg: #f0f9ff;
+      --sky-card: rgba(255, 255, 255, 0.88);
+      --sky-accent: #0ea5e9;
+      --sky-deep: #0369a1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    /* Cursore a zampetta azzurra su PC */
+    @media (pointer: fine) {
+      body, button, a, input, select {
+        cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 32 32'><g fill='%230ea5e9' stroke='%23ffffff' stroke-width='1.5'><ellipse cx='16' cy='21' rx='7' ry='5.5'/><circle cx='9' cy='13' r='3'/><circle cx='14' cy='9.5' r='3'/><circle cx='19.5' cy='9.5' r='3'/><circle cx='24' cy='13.5' r='3'/></g></svg>") 14 14, auto !important;
+      }
+    }
+
+    body {
+      background: radial-gradient(circle at 12% 10%, #e0f2fe 0%, #f0f9ff 42%, #f8fafc 100%);
+      color: #0f172a;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .surface {
+      background: var(--sky-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(186, 230, 253, 0.85);
+    }
+
+    .pill-tab {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pill-tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 22px -8px rgba(14, 165, 233, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .group-chip.active {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 10px 24px -8px rgba(2, 132, 199, 0.55);
+    }
+
+    .pc-card {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .pc-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px -12px rgba(14, 165, 233, 0.28);
+    }
+
+    /* Equalizzatore minimale nel player */
+    .eq-bar {
+      width: 3px;
+      border-radius: 999px;
+      background: #0ea5e9;
+      height: 6px;
+      transition: height 0.2s ease;
+    }
+    .playing .eq-bar:nth-child(1) { animation: eqBounce 0.7s ease-in-out infinite alternate; }
+    .playing .eq-bar:nth-child(2) { animation: eqBounce 0.55s ease-in-out 0.15s infinite alternate; }
+    .playing .eq-bar:nth-child(3) { animation: eqBounce 0.8s ease-in-out 0.3s infinite alternate; }
+    .playing .eq-bar:nth-child(4) { animation: eqBounce 0.6s ease-in-out 0.1s infinite alternate; }
+
+    @keyframes eqBounce {
+      0% { height: 5px; }
+      100% { height: 18px; }
+    }
+
+    /* Pioggia di cuoricini */
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-140px) scale(1.35) rotate(18deg); opacity: 0; }
+    }
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 90;
+      animation: floatHeart 1.3s ease-out forwards;
+    }
+
+    /* Animazione Memory Card */
+    .memory-card {
+      aspect-ratio: 1 / 1;
+      transition: transform 0.22s ease, background-color 0.22s ease, border-color 0.22s ease;
+    }
+    .memory-card.flipped, .memory-card.matched {
+      background: #ffffff;
+      border-color: #38bdf8;
+    }
+    .memory-card.matched {
+      background: #f0f9ff;
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+    }
+
+    /* Canvas responsive */
+    #platformCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* Scrollbar minimal */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f0f9ff; }
+    ::-webkit-scrollbar-thumb { background: #bae6fd; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #7dd3fc; }
+  </style>
+</head>
+<body class="pb-28">
+
+  <!-- POP-UP DI BENVENUTO -->
+  <div id="welcomeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-sky-950/40 backdrop-blur-sm">
+    <div class="surface max-w-md w-full rounded-3xl p-6 sm:p-8 text-center shadow-2xl border-2 border-sky-200 animate-[fadeIn_0.25s_ease]">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-500 text-white flex items-center justify-center text-3xl shadow-lg shadow-sky-200">
+        🩵
+      </div>
+      <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold uppercase tracking-wider mb-2">
+        Edizione Speciale Lordino
+      </span>
+      <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-2">
+        Il Regno del Lordino
+      </h1>
+      <p class="text-sm text-slate-600 leading-relaxed mb-6">
+        Tutti i tuoi <strong>10 gruppi &amp; solisti K-pop</strong>, le loro <strong>Top 5 ascoltabili</strong>, la radio random diretta e <strong>6 giochi interattivi</strong> tra cui <em>Idol Run</em>, <em>Quiz K-pop</em> e <em>Dream Group</em>.
+      </p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button onclick="enterSite(true)" class="flex-1 py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-500 text-white font-bold text-sm shadow-lg shadow-sky-200 hover:brightness-105 active:scale-95 transition">
+          🎧 Entra &amp; Attiva Musica
+        </button>
+        <button onclick="enterSite(false)" class="py-3 px-4 rounded-2xl bg-white border border-sky-200 text-sky-700 font-bold text-sm hover:bg-sky-50 active:scale-95 transition">
+          Entra in Silenzio
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE DETTAGLI IDOL (PHOTOCARD POP-UP) -->
+  <div id="idolModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-sky-950/45 backdrop-blur-sm" onclick="if(event.target===this) closeIdolModal()">
+    <div class="surface max-w-lg w-full rounded-3xl p-6 sm:p-7 shadow-2xl border border-sky-200 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeIdolModal()" aria-label="Chiudi" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-sky-50 text-sky-700 hover:bg-sky-100 font-bold flex items-center justify-center transition">✕</button>
+      <div id="idolModalContent"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed top-4 right-4 z-50 pointer-events-none flex flex-col gap-2 max-w-xs"></div>
+
+  <!-- HEADER MINIMAL -->
+  <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-sky-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-blue-500 text-white flex items-center justify-center text-lg shadow-sm shrink-0">🩵</div>
+        <div class="truncate">
+          <div class="text-sm sm:text-base font-black text-slate-900 tracking-tight truncate">Il Regno del Lordino</div>
+          <div class="text-[11px] font-semibold text-sky-600 truncate">K-pop Hub • 10 Gruppi • 6 Giochi</div>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-1.5 bg-sky-50/90 p-1 rounded-2xl border border-sky-100">
+        <a href="#biasSection" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-white hover:text-sky-600 transition">Gruppi &amp; Bias</a>
+        <a href="#arcadeSection" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-white hover:text-sky-600 transition">Sala Giochi</a>
+        <a href="#hallOfFame" class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-white hover:text-sky-600 transition">Hall of Fame</a>
+      </nav>
+
+      <button onclick="sendFingerHeart(event)" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 text-xs font-extrabold flex items-center gap-1.5 active:scale-95 transition shrink-0">
+        <span>🫰</span>
+        <span class="hidden sm:inline">Finger Heart</span>
+        <span id="heartCount" class="px-1.5 py-0.5 rounded-full bg-white text-sky-600 text-[10px]">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8 space-y-10">
+
+    <!-- HERO COMPATTA -->
+    <section class="surface rounded-3xl p-6 sm:p-8 shadow-sm relative overflow-hidden">
+      <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-sky-200/35 blur-2xl pointer-events-none"></div>
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative">
+        <div class="space-y-2.5 max-w-2xl">
+          <h2 class="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight leading-tight">
+            Benvenuta nel tuo spazio <span class="text-sky-500">K-pop</span>, Lordino
+          </h2>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Scegli un gruppo per ascoltare subito il suo brano iconico, sfoglia tutte le photocard dei membri con curiosità e <strong>Top 5</strong>, oppure lanciati nella <strong>Sala Giochi</strong>!
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-2.5 shrink-0">
+          <div class="bg-white/90 border border-sky-100 rounded-2xl p-3 text-center">
+            <div class="text-xl font-black text-sky-600">10</div>
+            <div class="text-[11px] font-semibold text-slate-500">Gruppi &amp; Solo</div>
+          </div>
+          <div class="bg-white/90 border border-sky-100 rounded-2xl p-3 text-center">
+            <div class="text-xl font-black text-sky-600" id="totalIdolsCount">63</div>
+            <div class="text-[11px] font-semibold text-slate-500">Idol Schede</div>
+          </div>
+          <div class="bg-white/90 border border-sky-100 rounded-2xl p-3 text-center">
+            <div class="text-xl font-black text-sky-600">6</div>
+            <div class="text-[11px] font-semibold text-slate-500">Giochi Arcade</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 1: GRUPPI, TOP 5 & PHOTOCARD MEMBRI -->
+    <section id="biasSection" class="space-y-5 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Collezione Photocard</span>
+          <h3 class="text-xl sm:text-2xl font-black text-slate-900">Scegli un Gruppo o Solista</h3>
+        </div>
+        <p class="text-xs text-slate-500">Clicca un'icona per far partire il brano ufficiale e aprire le schede.</p>
+      </div>
+
+      <!-- Barra Icone Gruppi -->
+      <div id="groupSelector" class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2.5"></div>
+
+      <!-- Scheda Gruppo Attivo -->
+      <div id="groupBanner" class="surface rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"></div>
+
+      <!-- Griglia Photocard Membri -->
+      <div id="membersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- SEZIONE 2: SALA GIOCHI K-POP (6 GIOCHI) -->
+    <section id="arcadeSection" class="space-y-5 scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Sala Giochi Vettoriale</span>
+          <h3 class="text-xl sm:text-2xl font-black text-slate-900">Sfida il Lordino</h3>
+        </div>
+        <p class="text-xs text-slate-500">6 giochi interattivi: corri, indovina le tracce ufficiali, metti alla prova la tua conoscenza e crea il tuo Dream Group!</p>
+      </div>
+
+      <!-- Tabs Giochi -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+        <button onclick="switchGame('platform')" id="gameTab-platform" class="pill-tab active bg-white border border-sky-100 rounded-2xl p-3.5 text-left hover:border-sky-300">
+          <div class="text-lg mb-1">🚪</div>
+          <div class="text-xs font-extrabold">Idol Run</div>
+          <div class="text-[11px] opacity-75">Platform &amp; Radio</div>
+        </button>
+        <button onclick="switchGame('song')" id="gameTab-song" class="pill-tab bg-white border border-sky-100 rounded-2xl p-3.5 text-left hover:border-sky-300">
+          <div class="text-lg mb-1">🎵</div>
+          <div class="text-xs font-extrabold">Quiz Audio</div>
+          <div class="text-[11px] opacity-75">Tutte le tracce</div>
+        </button>
+        <button onclick="switchGame('trivia')" id="gameTab-trivia" class="pill-tab bg-white border border-sky-100 rounded-2xl p-3.5 text-left hover:border-sky-300 relative">
+          <span class="absolute top-2.5 right-2.5 px-1.5 py-0.5 rounded-md bg-sky-100 text-sky-700 text-[9px] font-extrabold uppercase">Nuovo</span>
+          <div class="text-lg mb-1">🧠</div>
+          <div class="text-xs font-extrabold">Quiz K-pop</div>
+          <div class="text-[11px] opacity-75">4 Difficoltà</div>
+        </button>
+        <button onclick="switchGame('idol')" id="gameTab-idol" class="pill-tab bg-white border border-sky-100 rounded-2xl p-3.5 text-left hover:border-sky-300">
+          <div class="text-lg mb-1">🕵️</div>
+          <div class="text-xs font-extrabold">Indovina l'Idol</div>
+          <div class="text-[11px] opacity-75">Indizi &amp; MBTI</div>
+        </button>
+        <button onclick="switchGame('memory')" id="gameTab-memory" class="pill-tab bg-white border border-sky-100 rounded-2xl p-3.5 text-left hover:border-sky-300">
+          <div class="text-lg mb-1">🃏</div>
+          <div class="text-xs font-extrabold">Memory SVG</div>
+          <div class="text-[11px] opacity-75">10 coppie K-pop</div>
+        </button>
+        <button onclick="switchGame('builder')" id="gameTab-builder" class="pill-tab bg-white border border-sky-100 rounded-2xl p-3.5 text-left hover:border-sky-300">
+          <div class="text-lg mb-1">👑</div>
+          <div class="text-xs font-extrabold">Dream Group</div>
+          <div class="text-[11px] opacity-75">Crea il tuo gruppo</div>
+        </button>
+      </div>
+
+      <!-- Contenitore Gioco Attivo -->
+      <div class="surface rounded-3xl p-5 sm:p-7 shadow-sm">
+
+        <!-- GIOCO 1: IDOL RUN (MINIMAL + RADIO PER GRUPPO + TRANSIZIONI + ICONE NITIDE) -->
+        <div id="game-platform" class="space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-lg font-black text-slate-900">🚪 Idol Run — Paparazzi Escape</h4>
+              <p class="text-xs text-slate-600">Salta fotografi 📸, folle 🪧 e droni 🛸 (doppio salto con Spazio o Tap). Partono le canzoni del gruppo o cantante che scegli!</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-xs font-bold text-sky-700">
+                Punti: <strong id="platScore">0</strong>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-100 text-xs font-bold text-amber-700">
+                Record: <strong id="platBest">0</strong>
+              </span>
+              <button onclick="startPlatformGame()" class="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+                ▶ Gioca / Riavvia
+              </button>
+            </div>
+          </div>
+
+          <!-- Selettore Personaggio Platform -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold text-slate-500 mr-1">Icona:</span>
+            <div id="platCharPicker" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Canvas Platform -->
+          <div class="relative w-full h-64 sm:h-72 rounded-2xl overflow-hidden border border-sky-200 bg-sky-50 select-none">
+            <canvas id="platformCanvas"></canvas>
+            <div id="platRadioBadge" class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 border border-sky-200 text-[11px] font-bold text-sky-700 shadow-sm pointer-events-none hidden">
+              🎵 <span id="platRadioTrack">Radio K-pop...</span>
+            </div>
+            <div id="platOverlay" class="absolute inset-0 flex flex-col items-center justify-center bg-sky-950/20 backdrop-blur-[2px] text-center p-4">
+              <div class="bg-white/95 rounded-2xl p-5 shadow-lg border border-sky-100 max-w-xs w-full space-y-2.5">
+                <div class="text-3xl" id="platOverlayEmoji">🚪</div>
+                <div class="text-base font-black text-slate-900" id="platOverlayTitle">Pronta a scappare dai paparazzi?</div>
+                <p class="text-xs text-slate-500" id="platOverlaySub">Premi Spazio, ↑ o tocca lo schermo per saltare (supporta il doppio salto!).</p>
+                <button onclick="startPlatformGame()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm transition">
+                  Inizia la Corsa
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500">
+            <span>Bonus: 💎 +25 pt • 🩵 +15 pt • 🕶️ Scudo VIP (6s)</span>
+            <button onclick="platformJump()" class="sm:hidden px-5 py-2.5 rounded-xl bg-sky-500 text-white font-extrabold text-xs shadow active:scale-95">
+              ⬆ SALTA
+            </button>
+          </div>
+        </div>
+
+        <!-- GIOCO 2: MEGA QUIZ AUDIO (TUTTE LE TRACCE DISPONIBILI) -->
+        <div id="game-song" class="hidden space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-lg font-black text-slate-900">🎵 Mega Quiz Audio — Indovina la Canzone</h4>
+              <p class="text-xs text-slate-600">Carica automaticamente tutta la discografia ufficiale disponibile per ciascun artista o in modalità Mix!</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-xs font-bold text-sky-700">
+                Punteggio: <strong id="songQuizScore">0</strong> / <span id="songQuizTotal">0</span>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs font-bold text-emerald-700">
+                Streak: <strong id="songQuizStreak">0</strong> 🔥
+              </span>
+            </div>
+          </div>
+
+          <!-- Filtri Gruppo / Artista -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-600">Scegli Artista o Mix</span>
+              <span id="songQuizCountBadge" class="text-[11px] font-bold text-slate-500">Caricamento catalogo...</span>
+            </div>
+            <div id="songQuizFilters" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Player Quiz & Copertina -->
+          <div class="bg-sky-50/75 border border-sky-100 rounded-2xl p-5 flex flex-col sm:flex-row items-center gap-5">
+            <div class="relative w-28 h-28 rounded-2xl overflow-hidden bg-gradient-to-br from-sky-400 to-blue-500 shadow-md shrink-0 flex items-center justify-center">
+              <img id="songQuizCover" src="" alt="Copertina" class="w-full h-full object-cover blur-md scale-110 transition-all duration-500 hidden" />
+              <div id="songQuizCoverFallback" class="text-4xl text-white">🎵</div>
+            </div>
+            <div class="flex-1 text-center sm:text-left space-y-2.5 w-full">
+              <div id="songQuizStatus" class="text-xs font-extrabold text-sky-700">Pronta? Premi Riascolta o scegli una risposta!</div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <button onclick="replayQuizAudio()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+                  🔊 Riascolta Anteprima
+                </button>
+                <button onclick="nextSongQuizQuestion()" id="songQuizNextBtn" class="px-4 py-2 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-xs font-extrabold transition">
+                  ⏭ Prossima Canzone
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="songQuizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="songQuizFeedback" class="text-center text-xs font-bold min-h-[20px]"></div>
+        </div>
+
+        <!-- GIOCO 2B: QUIZ K-POP (SCELTA GRUPPO -> DIFFICOLTÀ -> 10 DOMANDE) -->
+        <div id="game-trivia" class="hidden space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h4 class="text-lg font-black text-slate-900">🧠 Quiz K-pop — Sfida Personalizzata</h4>
+              <p class="text-xs text-slate-600">Scegli prima il gruppo o cantante, poi imposta la difficoltà e metti alla prova la tua conoscenza!</p>
+            </div>
+            <div id="triviaStatsBar" class="hidden flex-wrap items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-xs font-bold text-sky-700">
+                Domanda: <strong id="triviaProgress">1</strong> / <span id="triviaTotalCount">10</span>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs font-bold text-emerald-700">
+                Punti: <strong id="triviaScore">0</strong>
+              </span>
+              <button onclick="openTriviaSetup()" class="px-3 py-1.5 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-xs font-extrabold transition">
+                ⚙️ Cambia Scelta
+              </button>
+            </div>
+          </div>
+
+          <!-- SCHERMATA DI CONFIGURAZIONE: STEP 1 GRUPPO -> STEP 2 DIFFICOLTÀ -> PARTI -->
+          <div id="triviaSetupStage" class="space-y-5 bg-sky-50/75 border border-sky-100 rounded-3xl p-4 sm:p-6">
+            <!-- Step 1: Gruppo / Cantante -->
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-black flex items-center justify-center">1</span>
+                <span class="text-xs sm:text-sm font-black text-slate-900">Scegli il Gruppo o Cantante</span>
+              </div>
+              <div id="triviaGroupPicker" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2"></div>
+            </div>
+
+            <!-- Step 2: Difficoltà -->
+            <div class="space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-sky-500 text-white text-xs font-black flex items-center justify-center">2</span>
+                <span class="text-xs sm:text-sm font-black text-slate-900">Scegli la Difficoltà</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="triviaDiffBar">
+                <button onclick="setTriviaDifficulty('facile')" id="diffBtn-facile" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border transition bg-sky-500 text-white border-sky-500 shadow-sm">🌱 Facile</button>
+                <button onclick="setTriviaDifficulty('medio')" id="diffBtn-medio" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border transition bg-white text-slate-700 border-sky-100 hover:border-sky-300">⚡ Medio</button>
+                <button onclick="setTriviaDifficulty('difficile')" id="diffBtn-difficile" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border transition bg-white text-slate-700 border-sky-100 hover:border-sky-300">🔥 Difficile</button>
+                <button onclick="setTriviaDifficulty('ultimate')" id="diffBtn-ultimate" class="px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border transition bg-white text-slate-700 border-sky-100 hover:border-sky-300">👑 Ultimate</button>
+              </div>
+            </div>
+
+            <!-- Riepilogo & Avvio -->
+            <div class="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-sky-200/70">
+              <div class="text-xs text-slate-600">
+                Selezione attuale: <strong id="triviaSetupSummary" class="text-sky-700">🚪 BOYNEXTDOOR • 🌱 Facile</strong>
+              </div>
+              <button onclick="startTriviaGame()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-500 hover:brightness-105 text-white text-xs sm:text-sm font-black shadow-md shadow-sky-200 active:scale-95 transition">
+                🚀 Inizia il Quiz
+              </button>
+            </div>
+          </div>
+
+          <!-- Area Domanda Corrente -->
+          <div id="triviaStage" class="hidden space-y-4">
+            <div class="bg-white border border-sky-100 rounded-2xl p-5 space-y-2 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span id="triviaTagBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold uppercase tracking-wider">K-pop</span>
+                <span id="triviaDiffLabel" class="text-[11px] font-bold text-slate-400">Livello Facile</span>
+              </div>
+              <h5 id="triviaQuestionText" class="text-base sm:text-lg font-black text-slate-900 leading-snug pt-1">Caricamento domanda...</h5>
+            </div>
+
+            <div id="triviaOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+              <div id="triviaFeedback" class="text-xs font-bold min-h-[20px]"></div>
+              <button onclick="nextTriviaQuestion()" id="triviaNextBtn" class="hidden px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+                Prossima Domanda →
+              </button>
+            </div>
+          </div>
+
+          <!-- Risultato Finale 10 Domande -->
+          <div id="triviaResultStage" class="hidden bg-gradient-to-br from-sky-500 to-blue-600 text-white rounded-3xl p-6 sm:p-8 text-center space-y-3 shadow-lg">
+            <div class="text-4xl" id="triviaResultEmoji">🏆</div>
+            <div class="text-xs font-extrabold uppercase tracking-widest text-sky-100" id="triviaResultDiff">Livello Facile Completato</div>
+            <h5 class="text-2xl sm:text-3xl font-black" id="triviaResultScore">8 / 10</h5>
+            <p class="text-xs sm:text-sm text-sky-100 max-w-md mx-auto" id="triviaResultMsg"></p>
+            <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+              <button onclick="startTriviaGame()" class="px-5 py-2.5 rounded-xl bg-white text-sky-700 font-extrabold text-xs shadow hover:bg-sky-50 active:scale-95 transition">
+                🎲 Rigioca (10 Nuove Domande)
+              </button>
+              <button onclick="openTriviaSetup()" class="px-5 py-2.5 rounded-xl bg-white/15 border border-white/30 text-white font-extrabold text-xs hover:bg-white/25 active:scale-95 transition">
+                ⚙️ Cambia Gruppo / Difficoltà
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GIOCO 3: INDOVINA L'IDOL -->
+        <div id="game-idol" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-lg font-black text-slate-900">🕵️ Indovina l'Idol Misterioso</h4>
+              <p class="text-xs text-slate-600">Leggi gli indizi (MBTI, ruolo, curiosità) e scopri chi si nasconde dietro la photocard!</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-xs font-bold text-sky-700">
+                Indovinati: <strong id="idolQuizScore">0</strong>
+              </span>
+              <button onclick="loadIdolQuizQuestion()" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition">
+                Nuovo Idol
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-5 flex flex-col md:flex-row items-center gap-6">
+            <div class="w-32 h-44 rounded-2xl bg-gradient-to-br from-sky-400 to-blue-500 text-white flex flex-col items-center justify-center p-3 shadow-md shrink-0 text-center">
+              <div id="mysteryCardEmoji" class="text-5xl mb-2">❓</div>
+              <div id="mysteryCardName" class="text-xs font-black uppercase tracking-wider">Idol Misterioso</div>
+              <div id="mysteryCardGroup" class="text-[10px] opacity-85 mt-0.5">Chi sarà?</div>
+            </div>
+            <div class="flex-1 space-y-3 w-full">
+              <div class="space-y-2" id="idolHintsList"></div>
+              <button onclick="revealExtraHint()" id="extraHintBtn" class="px-3.5 py-1.5 rounded-xl bg-white border border-sky-200 text-sky-700 text-xs font-bold hover:bg-sky-50 transition">
+                💡 Rivela un altro indizio
+              </button>
+            </div>
+          </div>
+
+          <div id="idolQuizOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <div id="idolQuizFeedback" class="text-center text-xs font-bold min-h-[20px]"></div>
+        </div>
+
+        <!-- GIOCO 4: MEMORY SVG -->
+        <div id="game-memory" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-lg font-black text-slate-900">🃏 Memory Vettoriale K-pop</h4>
+              <p class="text-xs text-slate-600">Trova tutte e 10 le coppie di simboli ufficiali nel minor numero di mosse!</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-xs font-bold text-sky-700">
+                Mosse: <strong id="memoryMoves">0</strong>
+              </span>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-100 text-xs font-bold text-emerald-700">
+                Coppie: <strong id="memoryPairs">0</strong>/10
+              </span>
+              <button onclick="initMemoryGame()" class="px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition">
+                Rimescola
+              </button>
+            </div>
+          </div>
+          <div id="memoryGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-3 max-w-2xl mx-auto"></div>
+        </div>
+
+        <!-- GIOCO 5: DREAM GROUP BUILDER -->
+        <div id="game-builder" class="hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h4 class="text-lg font-black text-slate-900">👑 Dream Group — Crea il tuo Gruppo Perfetto</h4>
+              <p class="text-xs text-slate-600">5 round: scegli Leader, Vocalist, Dancer, Rapper e Visual tra 4 idol estratti a caso da tutto il sito!</p>
+            </div>
+            <button onclick="initBuilderGame()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition self-start sm:self-auto">
+              🔄 Ricomincia Draft
+            </button>
+          </div>
+
+          <!-- Progress & Mini Lineup Live -->
+          <div id="builderLineupBar" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+
+          <!-- Area Scelta Ruolo Corrente -->
+          <div id="builderDraftStage" class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-sky-50/90 border border-sky-100 rounded-2xl p-4">
+              <div>
+                <span id="builderStepBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-extrabold uppercase tracking-wider">Round 1 / 5</span>
+                <h5 id="builderRoleTitle" class="text-base sm:text-lg font-black text-slate-900 mt-1">Scegli il tuo Leader</h5>
+                <p id="builderRoleDesc" class="text-xs text-slate-600">Chi guiderà il super-gruppo sul palco e nelle interviste?</p>
+              </div>
+              <button onclick="rerollBuilderChoices()" class="px-3.5 py-2 rounded-xl bg-white border border-sky-200 text-sky-700 text-xs font-bold hover:bg-sky-50 transition self-start sm:self-auto">
+                🎲 Estrai altri 4
+              </button>
+            </div>
+            <div id="builderChoicesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          </div>
+
+          <!-- Poster Finale Debutto -->
+          <div id="builderResultStage" class="hidden space-y-4">
+            <div class="rounded-3xl bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-500 p-6 sm:p-8 text-white shadow-xl space-y-5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-[10px] font-extrabold uppercase tracking-widest">Official Debut Poster</span>
+                  <div class="mt-2 flex items-center gap-2">
+                    <input id="dreamGroupNameInput" type="text" value="BLUE NOVA" maxlength="24" class="bg-white/15 border border-white/30 rounded-xl px-3 py-1.5 text-xl sm:text-2xl font-black tracking-tight text-white placeholder-white/70 focus:outline-none focus:bg-white/25 w-56 sm:w-72" />
+                  </div>
+                  <p class="text-xs text-sky-100 mt-1">Puoi cliccare il nome sopra per personalizzare il tuo gruppo!</p>
+                </div>
+                <button onclick="copyDreamGroupSummary()" class="px-4 py-2.5 rounded-xl bg-white text-sky-700 font-extrabold text-xs shadow hover:bg-sky-50 active:scale-95 transition self-start sm:self-auto">
+                  📋 Copia Lineup
+                </button>
+              </div>
+              <div id="builderFinalCards" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: HALL OF FAME & CITAZIONI IN INGLESE -->
+    <section id="hallOfFame" class="grid grid-cols-1 lg:grid-cols-3 gap-5 scroll-mt-20">
+      <!-- Record Quiz BOYNEXTDOOR -->
+      <div class="surface rounded-3xl p-6 lg:col-span-2 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">Hall of Fame Ufficiale</span>
+            <h3 class="text-lg font-black text-slate-900">🏆 I Record del Lordino sui BOYNEXTDOOR</h3>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 text-xs font-extrabold">ONEDOOR PRO</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white border border-sky-100 rounded-2xl p-4">
+            <div class="text-xs font-bold text-slate-500">Mega Quiz Base</div>
+            <div class="text-2xl font-black text-sky-600 mt-1">10 / 10</div>
+            <div class="text-[11px] text-emerald-600 font-semibold mt-1">✨ Punteggio Perfetto</div>
+          </div>
+          <div class="bg-white border border-sky-100 rounded-2xl p-4">
+            <div class="text-xs font-bold text-slate-500">Livello Impossibile</div>
+            <div class="text-2xl font-black text-sky-600 mt-1">10 / 10</div>
+            <div class="text-[11px] text-emerald-600 font-semibold mt-1">🔥 Zero Errori</div>
+          </div>
+          <div class="bg-white border border-sky-100 rounded-2xl p-4">
+            <div class="text-xs font-bold text-slate-500">Livello Estremo</div>
+            <div class="text-2xl font-black text-sky-600 mt-1">7 / 10</div>
+            <div class="text-[11px] text-sky-600 font-semibold mt-1">💎 Archivio Segreto</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Citazioni in Inglese dalle Canzoni (Randomiche) -->
+      <div class="surface rounded-3xl p-6 flex flex-col justify-between gap-4">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600">English Lyrics</span>
+          <h3 class="text-lg font-black text-slate-900 mt-0.5">🎵 Citazione del Momento</h3>
+          <div class="mt-3 bg-sky-50/90 border border-sky-100 rounded-2xl p-4 space-y-2">
+            <p id="lyricQuoteText" class="text-sm font-bold italic text-slate-800 leading-relaxed">
+              "You're my earth, wind, and fire."
+            </p>
+            <div id="lyricQuoteMeta" class="text-[11px] font-extrabold text-sky-600">
+              🚪 BOYNEXTDOOR — Earth, Wind &amp; Fire
+            </div>
+          </div>
+        </div>
+        <button onclick="showRandomLyric(true)" class="w-full py-2.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+          ✨ Nuova Citazione Random
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MINI PLAYER FISSO MINIMAL IN BASSO -->
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl">
+    <div id="playerBar" class="surface rounded-2xl px-4 py-2.5 shadow-xl border border-sky-200 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="eqContainer" class="flex items-end gap-0.5 h-5 w-5 shrink-0">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+        <div class="min-w-0">
+          <div id="playerModeLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 truncate">🎧 Anteprima Diretta</div>
+          <div id="nowPlayingTitle" class="text-xs sm:text-sm font-black text-slate-900 truncate">BOYNEXTDOOR — IF I SAY, I LOVE YOU</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="toggleMusic()" id="playPauseBtn" class="w-9 h-9 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs flex items-center justify-center shadow-sm active:scale-95 transition" title="Play / Pausa">▶</button>
+        <button onclick="nextTrack()" class="w-9 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center active:scale-95 transition" title="Traccia Random">⏭</button>
+        <button onclick="toggleMute()" id="muteBtn" class="w-9 h-9 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs flex items-center justify-center active:scale-95 transition" title="Muto">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Elementi Audio HTML5 per le anteprime ufficiali (sottofondo + quiz + platform) -->
+  <audio id="directAudio" crossorigin="anonymous"></audio>
+  <audio id="quizAudio" crossorigin="anonymous"></audio>
+  <audio id="platformAudio" crossorigin="anonymous"></audio>
+
+  <script>
+    // =========================================================================
+    // 1. DATABASE COMPLETO: 10 GRUPPI/SOLISTI, TUTTI I MEMBRI, TOP 5 & TRACCE
+    // =========================================================================
+    const GROUPS = [
+      {
+        id: 'bnd',
+        name: 'BOYNEXTDOOR',
+        short: 'BND',
+        emoji: '🚪',
+        agency: 'KOZ Entertainment',
+        fandom: 'ONEDOOR',
+        debut: '30 Maggio 2023',
+        trackId: 'bnd_love',
+        signatureSong: 'IF I SAY, I LOVE YOU',
+        artistSearch: 'BOYNEXTDOOR',
+        vibe: 'Ragazzi della porta accanto, freschi e pieni di energia',
+        youtube: 'https://www.youtube.com/results?search_query=BOYNEXTDOOR+IF+I+SAY+I+LOVE+YOU+MV',
+        news: 'https://www.soompi.com/tag/boynextdoor',
+        top5: ['IF I SAY, I LOVE YOU', 'Earth, Wind & Fire', 'Nice Guy', 'But Sometimes', 'One and Only'],
+        members: [
+          { name: 'Sungho', hangul: '성호', emoji: '🐱', role: 'Main Vocalist', bday: '4 Settembre 2003', city: 'Wonju', mbti: 'ENTJ', color: 'Azzurro Ghiaccio', fact: 'Primo trainee a entrare in KOZ Entertainment nel 2019; ha spalle larghissime e ama l\'arte e la bici.' },
+          { name: 'Riwoo', hangul: '리우', emoji: '🦦', role: 'Main Dancer', bday: '22 Ottobre 2003', city: 'Seoul', mbti: 'ISFP', color: 'Blu Pastello', fact: 'Incredibile ballerino, adora i dolci e i dessert e ha una voce dolcissima e rilassante.' },
+          { name: 'Jaehyun', hangul: '재현', emoji: '🐶', role: 'Leader, Rapper, Vocalist', bday: '4 Dicembre 2003', city: 'Seoul', mbti: 'ENFP', color: 'Celeste Vivace', fact: 'Ex trainee YG, carisma inesauribile sul palco e celebre MC di M Countdown nel trio MeongTtoCat.' },
+          { name: 'Taesan', hangul: '태산', emoji: '🐈‍⬛', role: 'All-Rounder, Producer', bday: '10 Agosto 2004', city: 'Gwangju', mbti: 'INTJ', color: 'Blu Notte', fact: 'Il suo vero nome è Han Dong-min; scrive e produce molti brani del gruppo ed è un grande appassionato di lettura.' },
+          { name: 'Leehan', hangul: '이한', emoji: '🐠', role: 'Vocalist, Visual', bday: '20 Ottobre 2004', city: 'Busan', mbti: 'ESFJ', color: 'Acquamarina', fact: 'Originario di Busan, è famosissimo per la sua passione per gli acquari e l\'allevamento di pesci tropicali.' },
+          { name: 'Woonhak', hangul: '운학', emoji: '☃️', role: 'Maknae, Vocalist, Rapper', bday: '29 Novembre 2006', city: 'Suwon', mbti: 'ENFP', color: 'Azzurro Neve', fact: 'Il maknae pieno di energia: ama il basket, la musica e contagia tutto il gruppo con il suo entusiasmo.' }
+        ]
+      },
+      {
+        id: 'skz',
+        name: 'Stray Kids',
+        short: 'SKZ',
+        emoji: '🧭',
+        agency: 'JYP Entertainment',
+        fandom: 'STAY',
+        debut: '25 Marzo 2018',
+        trackId: 'skz_backdoor',
+        signatureSong: 'Back Door',
+        artistSearch: 'Stray Kids',
+        vibe: 'Auto-prodotti, esplosivi e inarrestabili sul palco',
+        youtube: 'https://www.youtube.com/results?search_query=Stray+Kids+Back+Door+MV',
+        news: 'https://www.soompi.com/tag/stray-kids',
+        top5: ['God\'s Menu', 'Back Door', 'MANIAC', 'LALALALA', 'S-Class'],
+        members: [
+          { name: 'Lee Know', hangul: '리노', emoji: '🐰', role: 'Main Dancer, Vocalist (Bias!)', bday: '25 Ottobre 1998', city: 'Gimpo', mbti: 'ISFP', color: 'Menta & Azzurro', fact: 'Papà orgoglioso di 3 gatti (Soonie, Doongie e Dori), humor impareggiabile e precisione pazzesca nella danza.', isBias: true },
+          { name: 'Bang Chan', hangul: '방찬', emoji: '🐺', role: 'Leader, Producer, Vocalist', bday: '3 Ottobre 1997', city: 'Sydney', mbti: 'ENFJ', color: 'Blu Oceano', fact: 'Cuore di 3RACHA, ha scelto personalmente i membri del gruppo ed è famoso per la sua dedizione agli STAY.' },
+          { name: 'Changbin', hangul: '창빈', emoji: '🐷🐰', role: 'Main Rapper, Producer', bday: '11 Agosto 1999', city: 'Yongin', mbti: 'ESFP', color: 'Blu Elettrico', fact: 'Rap velocissimo e potente, ma fuori dal palco è il re dell\'aegyo e dell\'allegria.' },
+          { name: 'Hyunjin', hangul: '현진', emoji: '🥟', role: 'Main Dancer, Rapper, Visual', bday: '20 Marzo 2000', city: 'Seoul', mbti: 'INFP', color: 'Azzurro Perla', fact: 'Artista a 360 gradi: dipinge quadri splendidi, ama il suo cagnolino Kkami e incanta con la sua espressività.' },
+          { name: 'Han', hangul: '한', emoji: '🐿️', role: 'All-Rounder, Rapper, Vocalist', bday: '14 Settembre 2000', city: 'Incheon', mbti: 'ISTP', color: 'Azzurro Cielo', fact: 'Genio creativo di 3RACHA, adora la cheesecake e passa dal rap fulmineo ad acuti incredibili.' },
+          { name: 'Felix', hangul: '필릭스', emoji: '🐥', role: 'Lead Dancer, Rapper', bday: '15 Settembre 2000', city: 'Sydney', mbti: 'ENFJ', color: 'Azzurro Sole', fact: 'Voce profonda iconica in contrasto con il suo carattere dolcissimo; ama preparare brownies per tutti.' },
+          { name: 'Seungmin', hangul: '승민', emoji: '🐶', role: 'Main Vocalist', bday: '22 Settembre 2000', city: 'Seoul', mbti: 'ESFJ', color: 'Blu Cobalto', fact: 'Voce cristallina da OST, grande tifoso di baseball e maestro di battute pungenti.' },
+          { name: 'I.N', hangul: '아이엔', emoji: '🦊', role: 'Maknae, Vocalist', bday: '8 Febbraio 2001', city: 'Busan', mbti: 'ISFJ', color: 'Celeste Chiaro', fact: 'Il maknae amatissimo da tutti i fratelli maggiori, celebre per il suo sorriso e il timbro unico.' }
+        ]
+      },
+      {
+        id: 'bts',
+        name: 'BTS',
+        short: 'BTS',
+        emoji: '🐋',
+        agency: 'BIGHIT MUSIC',
+        fandom: 'ARMY',
+        debut: '13 Giugno 2013',
+        trackId: 'bts_dna',
+        signatureSong: 'DNA',
+        artistSearch: 'BTS',
+        vibe: 'Icone mondiali tra musica, arte e messaggi profondi',
+        youtube: 'https://www.youtube.com/results?search_query=BTS+DNA+Official+MV',
+        news: 'https://www.soompi.com/tag/bts',
+        top5: ['DNA', 'Dynamite', 'Spring Day', 'Blood Sweat & Tears', 'Butter'],
+        members: [
+          { name: 'V', hangul: '뷔', emoji: '🐻', role: 'Vocalist, Visual (Bias!)', bday: '30 Dicembre 1995', city: 'Daegu', mbti: 'INFP', color: 'Blu Jazz & Verde', fact: 'Kim Taehyung: voce baritonale calda da jazz, ama la fotografia, l\'arte e il suo adorabile Yeontan.', isBias: true },
+          { name: 'RM', hangul: '알엠', emoji: '🐨', role: 'Leader, Main Rapper', bday: '12 Settembre 1994', city: 'Ilsan', mbti: 'ENFP', color: 'Blu Indaco', fact: 'Kim Namjoon: mente poetica, collezionista d\'arte e amante delle passeggiate in bicicletta.' },
+          { name: 'Jin', hangul: '진', emoji: '🐹', role: 'Vocalist, Visual', bday: '4 Dicembre 1992', city: 'Gwacheon', mbti: 'INTP', color: 'Azzurro Pastello', fact: 'Worldwide Handsome, maestro di cucina, gamer appassionato e re delle freddure.' },
+          { name: 'Suga', hangul: '슈가', emoji: '🐱', role: 'Lead Rapper, Producer', bday: '9 Marzo 1993', city: 'Daegu', mbti: 'ISTP', color: 'Blu Ardesia', fact: 'Min Yoongi / Agust D: produttore geniale, ama il basket e scrive testi intensi e sinceri.' },
+          { name: 'J-Hope', hangul: '제이홉', emoji: '🐿️', role: 'Main Dancer, Rapper', bday: '18 Febbraio 1994', city: 'Gwangju', mbti: 'INFJ', color: 'Azzurro Luminoso', fact: 'Jung Hoseok: il sole del gruppo, ballerino straordinario e perfezionista sul palco.' },
+          { name: 'Jimin', hangul: '지민', emoji: '🐥', role: 'Main Dancer, Lead Vocalist', bday: '13 Ottobre 1995', city: 'Busan', mbti: 'ESTP', color: 'Azzurro Polvere', fact: 'Danza contemporanea eterea, voce inconfondibile e cuore d\'oro verso tutti i membri.' },
+          { name: 'Jungkook', hangul: '정국', emoji: '🐰', role: 'Golden Maknae, Main Vocalist', bday: '1 Settembre 1997', city: 'Busan', mbti: 'INTP', color: 'Blu Profondo', fact: 'Eccelle nel canto, ballo, sport e disegno; il Golden Maknae per eccellenza.' }
+        ]
+      },
+      {
+        id: 'baekhyun',
+        name: 'Baekhyun',
+        short: 'BBH',
+        emoji: '🍬',
+        agency: 'INB100',
+        fandom: 'BBH-L',
+        debut: '10 Luglio 2019 (Solo)',
+        trackId: 'baek_unvillage',
+        signatureSong: 'UN Village',
+        artistSearch: 'BAEKHYUN',
+        vibe: 'R&B vellutato, vocalità geniale e stile raffinato',
+        youtube: 'https://www.youtube.com/results?search_query=BAEKHYUN+UN+Village+MV',
+        news: 'https://www.soompi.com/tag/baekhyun',
+        top5: ['UN Village', 'Candy', 'Bambi', 'Pineapple Slice', 'Cry For Love'],
+        members: [
+          { name: 'Baekhyun', hangul: '백현', emoji: '🐶', role: 'Soloist, Vocal Genius (Bias!)', bday: '6 Maggio 1992', city: 'Bucheon', mbti: 'ISFP', color: 'Azzurro Velluto', fact: 'Fondatore di INB100, soprannominato "Genius Idol" per il controllo vocale pazzesco nell\'R&B e il carisma magnetico.', isBias: true }
+        ]
+      },
+      {
+        id: 'enhypen',
+        name: 'ENHYPEN',
+        short: 'EN-',
+        emoji: '❄️',
+        agency: 'BELIFT LAB',
+        fandom: 'ENGENE',
+        debut: '30 Novembre 2020',
+        trackId: 'enh_bloodyparadise',
+        signatureSong: 'Bloody Paradise',
+        artistSearch: 'ENHYPEN',
+        vibe: 'Eleganza dark-romantic, coreografie chirurgiche e lore iconica',
+        youtube: 'https://www.youtube.com/results?search_query=ENHYPEN+Bloody+Paradise',
+        news: 'https://www.soompi.com/tag/enhypen',
+        top5: ['Bloody Paradise', 'Bite Me', 'Drunk-Dazed', 'Fever', 'Polaroid Love'],
+        members: [
+          { name: 'Sunghoon', hangul: '성훈', emoji: '🐧', role: 'Vocalist, Dancer, Visual (Bias!)', bday: '8 Dicembre 2002', city: 'Cheonan', mbti: 'ISTJ', color: 'Azzurro Ghiaccio', fact: 'Ex pattinatore artistico su ghiaccio medagliato, soprannominato "Ice Prince" per la sua eleganza innata.', isBias: true },
+          { name: 'Jungwon', hangul: '정원', emoji: '🐱', role: 'Leader, Vocalist, Dancer', bday: '9 Febbraio 2004', city: 'Seoul', mbti: 'ISTJ', color: 'Blu Chiaro', fact: 'Leader maturo e dolcissimo, ex atleta di taekwondo con fossette inconfondibili.' },
+          { name: 'Jay', hangul: '제이', emoji: '🦅', role: 'Vocalist, Rapper, Dancer', bday: '20 Aprile 2002', city: 'Seattle', mbti: 'ENFJ', color: 'Blu Acciaio', fact: 'Appassionato di cucina, moda, chitarra rock e storia; energia travolgente sul palco.' },
+          { name: 'Jake', hangul: '제이크', emoji: '🐶', role: 'Vocalist, Rapper', bday: '15 Novembre 2002', city: 'Brisbane', mbti: 'ISTJ', color: 'Celeste Caldo', fact: 'Cresciuto in Australia, adora il suo cane Layla, il calcio e la fisica.' },
+          { name: 'Sunoo', hangul: '선우', emoji: '🦊', role: 'Vocalist', bday: '24 Giugno 2003', city: 'Suwon', mbti: 'ENFP', color: 'Azzurro Menta', fact: 'Re assoluto dei selfie e delle espressioni facciali, fan dichiarato del gusto menta e cioccolato.' },
+          { name: 'Ni-ki', hangul: '니키', emoji: '🐆', role: 'Maknae, Main Dancer', bday: '9 Dicembre 2005', city: 'Okayama', mbti: 'ESFP', color: 'Blu Notte', fact: 'Prodigio della danza fin da bambino, impara le coreografie in pochissimi minuti.' }
+        ]
+      },
+      {
+        id: 'andteam',
+        name: '&TEAM',
+        short: '&TEAM',
+        emoji: '🌙',
+        agency: 'YX LABELS (HYBE)',
+        fandom: 'LUNÉ',
+        debut: '7 Dicembre 2022',
+        trackId: 'at_backtolife',
+        signatureSong: 'Back to Life',
+        artistSearch: '&TEAM',
+        vibe: 'Sincronia da branco, energia esplosiva e fascino lunare',
+        youtube: 'https://www.youtube.com/results?search_query=%26TEAM+Back+to+Life',
+        news: 'https://www.soompi.com/tag/team',
+        top5: ['Back to Life', 'FIREWORK', 'Under the skin', 'Samidare', 'Aoarashi'],
+        members: [
+          { name: 'Yuma', hangul: '유마', emoji: '🐱', role: 'Vocalist, Dancer (Bias!)', bday: '7 Febbraio 2004', city: 'Hyogo', mbti: 'ISTJ', color: 'Azzurro Lunare', fact: 'Grande fan dell\'acrobatica e della danza fin da piccolo, ha un timbro limpido e adora i gatti e la moda.', isBias: true },
+          { name: 'EJ', hangul: '의주', emoji: '🍊', role: 'Leader', bday: '7 Settembre 2002', city: 'Goyang', mbti: 'INFP', color: 'Azzurro Cielo', fact: 'Leader gentile e premuroso, ex schermidore dal sorriso rassicurante.' },
+          { name: 'Fuma', hangul: '후마', emoji: '🦸', role: 'Sub-Leader, Dancer', bday: '29 Giugno 1998', city: 'Shizuoka', mbti: 'INTJ', color: 'Blu Zaffiro', fact: 'Colonna portante del gruppo, appassionato di Pokémon e fitness.' },
+          { name: 'K', hangul: '케이', emoji: '👑', role: 'Main Dancer, Vocalist', bday: '21 Ottobre 1997', city: 'Chiba', mbti: 'ENFP', color: 'Blu Reale', fact: 'Ex maratoneta, coreografo talentuoso e presenza scenica magnetica.' },
+          { name: 'Nicholas', hangul: '니콜라스', emoji: '🍓', role: 'Rapper, Dancer', bday: '9 Luglio 2002', city: 'Nuova Taipei', mbti: 'ENFP', color: 'Blu Denim', fact: 'Poliglotta, icona di stile del gruppo e ballerino potentissimo.' },
+          { name: 'Jo', hangul: '조', emoji: '🍚', role: 'Visual, Vocalist', bday: '8 Luglio 2004', city: 'Kanagawa', mbti: 'INFP', color: 'Azzurro Perla', fact: 'Ama il basket e il disegno, famoso per il suo fascino calmo ed elegante.' },
+          { name: 'Harua', hangul: '하루아', emoji: '🐰', role: 'Vocalist', bday: '1 Maggio 2005', city: 'Nagano', mbti: 'ESFJ', color: 'Azzurro Pastello', fact: 'Dolcissimo e fotogenico, porta sempre una brezza di positività.' },
+          { name: 'Taki', hangul: '타키', emoji: '🐣', role: 'Dancer, Vocalist', bday: '4 Maggio 2005', city: 'Kanagawa', mbti: 'ESFP', color: 'Celeste Vivace', fact: 'Specialista nel locking dance e fonte inesauribile di risate.' },
+          { name: 'Maki', hangul: '마키', emoji: '🐶', role: 'Maknae, Main Vocalist', bday: '17 Febbraio 2006', city: 'Tokyo', mbti: 'ESTJ', color: 'Blu Marino', fact: 'Parla tre lingue (giapponese, tedesco, inglese) e vanta una voce potentissima.' }
+        ]
+      },
+      {
+        id: 'txt',
+        name: 'TXT',
+        short: 'TXT',
+        emoji: '⭐',
+        agency: 'BIGHIT MUSIC',
+        fandom: 'MOA',
+        debut: '4 Marzo 2019',
+        trackId: 'txt_bluehour',
+        signatureSong: 'Blue Hour',
+        artistSearch: 'TOMORROW X TOGETHER',
+        vibe: 'Sognanti, magici e maestri di storytelling musicale',
+        youtube: 'https://www.youtube.com/results?search_query=TXT+Blue+Hour+Official+MV',
+        news: 'https://www.soompi.com/tag/txt',
+        top5: ['Blue Hour', '0X1=LOVESONG', 'Sugar Rush Ride', 'Deja Vu', 'LO$ER=LO♡ER'],
+        members: [
+          { name: 'Soobin', hangul: '수빈', emoji: '🐰', role: 'Leader, Vocalist', bday: '5 Dicembre 2000', city: 'Ansan', mbti: 'ISFP', color: 'Azzurro Cielo', fact: 'Leader dolcissimo, adora il pane e il suo riccio Odi; iconico ex MC di Music Bank.' },
+          { name: 'Yeonjun', hangul: '연준', emoji: '🦊', role: 'Dancer, Rapper, Vocalist', bday: '13 Settembre 1999', city: 'Seoul', mbti: 'ENFP', color: 'Blu Elettrico', fact: 'Soprannominato "4th Gen It Boy", leggendario trainee #1 in canto, ballo e rap.' },
+          { name: 'Beomgyu', hangul: '범규', emoji: '🧸', role: 'Visual, Producer, Vocalist', bday: '13 Marzo 2001', city: 'Daegu', mbti: 'INFJ', color: 'Celeste Caldo', fact: 'Suona la chitarra elettrica, ha un umorismo contagioso e produce brani emozionanti.' },
+          { name: 'Taehyun', hangul: '태현', emoji: '🐿️', role: 'Main Vocalist', bday: '5 Febbraio 2002', city: 'Seoul', mbti: 'ESTP', color: 'Blu Zaffiro', fact: 'Voce potentissima e cristallina, ama la boxe e ha risposte sempre brillanti.' },
+          { name: 'Hueningkai', hangul: '휴닝카이', emoji: '🐧', role: 'Maknae, Vocalist', bday: '14 Agosto 2002', city: 'Honolulu', mbti: 'ISTP', color: 'Azzurro Polare', fact: 'Polistrumentista (piano, batteria, chitarra) e collezionista di peluche.' }
+        ]
+      },
+      {
+        id: 'ateez',
+        name: 'ATEEZ',
+        short: 'ATEEZ',
+        emoji: '🏴‍☠️',
+        agency: 'KQ Entertainment',
+        fandom: 'ATINY',
+        debut: '24 Ottobre 2018',
+        trackId: 'ateez_wonderland',
+        signatureSong: 'WONDERLAND',
+        artistSearch: 'ATEEZ',
+        vibe: 'Pirati del palco, performance epiche e carisma travolgente',
+        youtube: 'https://www.youtube.com/results?search_query=ATEEZ+WONDERLAND+Official+MV',
+        news: 'https://www.soompi.com/tag/ateez',
+        top5: ['WONDERLAND', 'BOUNCY (K-HOT CHILLI PEPPERS)', 'HALAZIA', 'Guerilla', 'WORK'],
+        members: [
+          { name: 'Hongjoong', hangul: '홍중', emoji: '🐿️', role: 'Captain, Rapper, Producer', bday: '7 Novembre 1998', city: 'Anyang', mbti: 'INFP', color: 'Blu Oceano', fact: 'Il Capitano del gruppo, compositore instancabile e icona fashion creativa.' },
+          { name: 'Seonghwa', hangul: '성화', emoji: '⭐', role: 'Vocalist, Visual', bday: '3 Aprile 1998', city: 'Jinju', mbti: 'ENFJ', color: 'Azzurro Stellare', fact: 'Il membro più grande, amante di Star Wars, LEGO e performance teatrali.' },
+          { name: 'Yunho', hangul: '윤호', emoji: '🐶', role: 'Main Dancer, Vocalist', bday: '23 Marzo 1999', city: 'Gwangju', mbti: 'ENFJ', color: 'Azzurro Sole', fact: 'Energia da Golden Retriever, altissimo e super preciso in ogni passo.' },
+          { name: 'Yeosang', hangul: '여상', emoji: '👑', role: 'Visual, Dancer, Vocalist', bday: '15 Giugno 1999', city: 'Pohang', mbti: 'ISFP', color: 'Azzurro Perla', fact: 'Voce profonda e affascinante, ama lo skateboard e i droni.' },
+          { name: 'San', hangul: '산', emoji: '⛰️', role: 'Lead Vocalist, Performer', bday: '10 Luglio 1999', city: 'Namhae', mbti: 'INFP', color: 'Blu Tempesta', fact: 'Intensità pazzesca sul palco ma dolcissimo dietro le quinte con il suo peluche Shiber.' },
+          { name: 'Mingi', hangul: '민기', emoji: '🐣', role: 'Main Rapper, Dancer', bday: '9 Agosto 1999', city: 'Incheon', mbti: 'ENTP', color: 'Blu Cobalto', fact: 'Rap profondo e inconfondibile che accende ogni arena.' },
+          { name: 'Wooyoung', hangul: '우영', emoji: '🦊', role: 'Main Dancer, Vocalist', bday: '26 Novembre 1999', city: 'Ilsan', mbti: 'ESFJ', color: 'Celeste Vivace', fact: 'Ottimo cuoco, risata contagiosa e grande charme sul palco.' },
+          { name: 'Jongho', hangul: '종호', emoji: '🐻', role: 'Maknae, Main Vocalist', bday: '12 Ottobre 2000', city: 'Seoul', mbti: 'ISFP', color: 'Blu Profondo', fact: 'Famoso per spaccare mele a mani nude mentre canta note altissime senza sforzo!' }
+        ]
+      },
+      {
+        id: 'p1harmony',
+        name: 'P1Harmony',
+        short: 'P1H',
+        emoji: '⚡',
+        agency: 'FNC Entertainment',
+        fandom: 'P1ece',
+        debut: '28 Ottobre 2020',
+        trackId: 'p1h_prettyboy',
+        signatureSong: 'Pretty Boy',
+        artistSearch: 'P1Harmony',
+        vibe: 'Groove funk, energia live e simpatia esplosiva',
+        youtube: 'https://www.youtube.com/results?search_query=P1Harmony+Pretty+Boy',
+        news: 'https://www.soompi.com/tag/p1harmony',
+        top5: ['Pretty Boy', 'Killin\' It', 'SAD SONG', 'Back Down', 'JUMP'],
+        members: [
+          { name: 'Keeho', hangul: '기호', emoji: '🐻', role: 'Leader, Vocalist', bday: '27 Settembre 2001', city: 'Toronto', mbti: 'ENFP', color: 'Azzurro Cielo', fact: 'Leader carismatico con voce soul pazzesca e un senso dell\'umorismo leggendario sui social.' },
+          { name: 'Theo', hangul: '테오', emoji: '☀️', role: 'Vocalist', bday: '1 Luglio 2001', city: 'Daejeon', mbti: 'ISFP', color: 'Blu Pastello', fact: 'Voce calda e rassicurante, grande tifoso di baseball e appassionato di pesca.' },
+          { name: 'Jiung', hangul: '지웅', emoji: '🐿️', role: 'Rapper, Vocalist, Dancer', bday: '7 Ottobre 2001', city: 'Seoul', mbti: 'INTP', color: 'Blu Zaffiro', fact: 'All-rounder instancabile: ama suonare la chitarra, leggere e scrivere testi.' },
+          { name: 'Intak', hangul: '인탁', emoji: '🐶', role: 'Rapper, Dancer', bday: '31 Agosto 2003', city: 'Yangju', mbti: 'ENFP', color: 'Celeste Vivace', fact: 'Energia pura sul palco, ballerino potentissimo e grande appassionato di calcio.' },
+          { name: 'Soul', hangul: '소울', emoji: '👽', role: 'Rapper, Dancer', bday: '1 Febbraio 2005', city: 'Saitama', mbti: 'INFP', color: 'Azzurro Ghiaccio', fact: 'Genio del freestyle nella danza e personalità unica, creativa e imprevedibile.' },
+          { name: 'Jongseob', hangul: '종섭', emoji: '🦖', role: 'Maknae, Rapper, Dancer', bday: '19 Novembre 2005', city: 'Paju', mbti: 'INTJ', color: 'Blu Elettrico', fact: 'Vincitore di K-pop Star 6 da giovanissimo, prodigio del rap e della composizione.' }
+        ]
+      },
+      {
+        id: 'nctdream',
+        name: 'NCT DREAM',
+        short: 'DREAM',
+        emoji: '💚',
+        agency: 'SM Entertainment',
+        fandom: 'NCTzen',
+        debut: '25 Agosto 2016',
+        trackId: 'nctd_beatbox',
+        signatureSong: 'Beatbox',
+        artistSearch: 'NCT DREAM',
+        vibe: 'Gioventù, groove contagioso e sintonia fraterna',
+        youtube: 'https://www.youtube.com/results?search_query=NCT+DREAM+Beatbox+MV',
+        news: 'https://www.soompi.com/tag/nct-dream',
+        top5: ['Beatbox', 'Candy', 'Hot Sauce', 'Hello Future', 'ISTJ'],
+        members: [
+          { name: 'Mark', hangul: '마크', emoji: '🐯', role: 'Leader, Main Rapper, Dancer', bday: '2 Agosto 1999', city: 'Toronto', mbti: 'INFJ', color: 'Blu Oceano', fact: 'Leader amatissimo, fan numero uno dell\'anguria e rapper dal flow inconfondibile.' },
+          { name: 'Renjun', hangul: '런쥔', emoji: '🦊', role: 'Main Vocalist', bday: '23 Marzo 2000', city: 'Jilin', mbti: 'INFP', color: 'Azzurro Perla', fact: 'Voce cristallina da favola, grande artista nel disegno e amante dei Moomin.' },
+          { name: 'Jeno', hangul: '제노', emoji: '🐶', role: 'Lead Dancer, Rapper, Visual', bday: '23 Aprile 2000', city: 'Incheon', mbti: 'ISFP', color: 'Blu Reale', fact: 'Celebre per il suo "eye smile" irresistibile, ama il ciclismo e i suoi tre gatti.' },
+          { name: 'Haechan', hangul: '해찬', emoji: '🐻', role: 'Main Vocalist, Dancer', bday: '6 Giugno 2000', city: 'Seoul', mbti: 'ENFP', color: 'Celeste Caldo', fact: 'Voce unica e riconoscibilissima in tutto il K-pop, instancabile fonte di allegria.' },
+          { name: 'Jaemin', hangul: '재민', emoji: '🐰', role: 'Lead Dancer, Rapper, Visual', bday: '13 Agosto 2000', city: 'Jeonju', mbti: 'ISFJ', color: 'Azzurro Pastello', fact: 'Appassionato di fotografia, caffè e volontariato; dolcezza infinita verso i fan.' },
+          { name: 'Chenle', hangul: '천러', emoji: '🐬', role: 'Main Vocalist', bday: '22 Novembre 2001', city: 'Shanghai', mbti: 'ESTP', color: 'Azzurro Delfino', fact: 'Famoso per la sua risata da delfino, suona benissimo il piano e adora il basket.' },
+          { name: 'Jisung', hangul: '지성', emoji: '🐹', role: 'Maknae, Main Dancer', bday: '5 Febbraio 2002', city: 'Seoul', mbti: 'INFJ', color: 'Blu Notte', fact: 'Il maknae cresciuto sotto gli occhi dei fan, prodigio del popping e della danza.' }
+        ]
+      }
+    ];
+
+    const ENGLISH_LYRICS = [
+      { quote: "You're my earth, wind, and fire.", song: "Earth, Wind & Fire", artist: "BOYNEXTDOOR", emoji: "🚪" },
+      { quote: "I think I'm going crazy, but I like you.", song: "But I Like You", artist: "BOYNEXTDOOR", emoji: "🚪" },
+      { quote: "Knock knock, who's there? You know I'm the one and only.", song: "One and Only", artist: "BOYNEXTDOOR", emoji: "🚪" },
+      { quote: "If I say, I love you — just for today.", song: "IF I SAY, I LOVE YOU", artist: "BOYNEXTDOOR", emoji: "🚪" },
+      { quote: "Cooking like a chef, I'm a five star Michelin.", song: "God's Menu", artist: "Stray Kids", emoji: "🧭" },
+      { quote: "Hey, you wanna come in?", song: "Back Door", artist: "Stray Kids", emoji: "🧭" },
+      { quote: "Just stay in my lane, I'm gonna go at my own pace.", song: "My Pace", artist: "Stray Kids", emoji: "🧭" },
+      { quote: "Counting stars in the sky, I'm a S-Class.", song: "S-Class", artist: "Stray Kids", emoji: "🧭" },
+      { quote: "All of this is not a coincidence, from the day of the universe's creation.", song: "DNA", artist: "BTS", emoji: "🐋" },
+      { quote: "Shining through the city with a little funk and soul.", song: "Dynamite", artist: "BTS", emoji: "🐋" },
+      { quote: "Smooth like butter, like a criminal undercover.", song: "Butter", artist: "BTS", emoji: "🐋" },
+      { quote: "Rolling, rolling, rolling hills — UN Village hill.", song: "UN Village", artist: "Baekhyun", emoji: "🍬" },
+      { quote: "Got me feeling like a pop rocks, strawberry, bubble gum.", song: "Candy", artist: "Baekhyun", emoji: "🍬" },
+      { quote: "Come here and get some, leave the mark on my neck.", song: "Bite Me", artist: "ENHYPEN", emoji: "❄️" },
+      { quote: "It's like a Polaroid love, love, that old-fashioned feeling.", song: "Polaroid Love", artist: "ENHYPEN", emoji: "❄️" },
+      { quote: "Bring me back to life, running through the night.", song: "Back to Life", artist: "&TEAM", emoji: "🌙" },
+      { quote: "You and I, we shine like fireworks in the midnight sky.", song: "FIREWORK", artist: "&TEAM", emoji: "🌙" },
+      { quote: "I'm so fine, you and I at the blue hour.", song: "Blue Hour", artist: "TXT", emoji: "⭐" },
+      { quote: "Say you love me, say you love me, till the end of the world.", song: "0X1=LOVESONG", artist: "TXT", emoji: "⭐" },
+      { quote: "All eyes on me now, if you still doubt mine, it's too pointless.", song: "WONDERLAND", artist: "ATEEZ", emoji: "🏴‍☠️" },
+      { quote: "Slow it down, make it bouncy!", song: "BOUNCY", artist: "ATEEZ", emoji: "🏴‍☠️" },
+      { quote: "I'm killin' it, yeah, every single day.", song: "Killin' It", artist: "P1Harmony", emoji: "⚡" },
+      { quote: "Anywhere I go, bring the beatbox!", song: "Beatbox", artist: "NCT DREAM", emoji: "💚" },
+      { quote: "We're on the way up, hello future!", song: "Hello Future", artist: "NCT DREAM", emoji: "💚" }
+    ];
+
+    let lastLyricIdx = -1;
+    function showRandomLyric(notify = false) {
+      let idx = Math.floor(Math.random() * ENGLISH_LYRICS.length);
+      if (idx === lastLyricIdx) idx = (idx + 1) % ENGLISH_LYRICS.length;
+      lastLyricIdx = idx;
+      const item = ENGLISH_LYRICS[idx];
+      const qEl = document.getElementById('lyricQuoteText');
+      const mEl = document.getElementById('lyricQuoteMeta');
+      if (qEl) qEl.textContent = `"${item.quote}"`;
+      if (mEl) mEl.textContent = `${item.emoji} ${item.artist} — ${item.song}`;
+      if (notify) showToast(`🎵 ${item.artist} — ${item.song}`);
+    }
+
+    // Mappa tracce principali (1 per gruppo/solista)
+    const SIGNATURE_TRACKS = {
+      bnd_love: { artist: 'BOYNEXTDOOR', title: 'IF I SAY, I LOVE YOU', label: 'BOYNEXTDOOR — IF I SAY, I LOVE YOU' },
+      skz_backdoor: { artist: 'Stray Kids', title: 'Back Door', label: 'Stray Kids — Back Door' },
+      bts_dna: { artist: 'BTS', title: 'DNA', label: 'BTS — DNA' },
+      baek_unvillage: { artist: 'BAEKHYUN', title: 'UN Village', label: 'Baekhyun — UN Village' },
+      enh_bloodyparadise: { artist: 'ENHYPEN', title: 'Bloody Paradise', label: 'ENHYPEN — Bloody Paradise' },
+      at_backtolife: { artist: '&TEAM', title: 'Back to Life', label: '&TEAM — Back to Life' },
+      txt_bluehour: { artist: 'TOMORROW X TOGETHER', title: 'Blue Hour', label: 'TXT — Blue Hour' },
+      ateez_wonderland: { artist: 'ATEEZ', title: 'WONDERLAND', label: 'ATEEZ — WONDERLAND' },
+      p1h_prettyboy: { artist: 'P1Harmony', title: 'Pretty Boy', label: 'P1Harmony — Pretty Boy' },
+      nctd_beatbox: { artist: 'NCT DREAM', title: 'Beatbox', label: 'NCT DREAM — Beatbox' }
+    };
+
+    const TRACK_ORDER = Object.keys(SIGNATURE_TRACKS);
+
+    // Catalogo di fallback rapido per la radio random continua
+    const SONG_CATALOG = {};
+    GROUPS.forEach(g => {
+      SONG_CATALOG[g.id] = { artist: g.artistSearch, label: g.name, songs: g.top5 };
+    });
+
+    // Lista piatta di tutti gli idol (per Indovina l'Idol & Dream Group)
+    const ALL_IDOLS = [];
+    GROUPS.forEach(g => {
+      g.members.forEach(m => {
+        ALL_IDOLS.push({ ...m, groupId: g.id, groupName: g.name, groupEmoji: g.emoji, groupYoutube: g.youtube, groupNews: g.news });
+      });
+    });
+
+    // =========================================================================
+    // 2. MOTORE AUDIO DIRETTO (ANTEPRIME UFFICIALI ITUNES + RADIO RANDOM)
+    // =========================================================================
+    const SoundEngine = {
+      currentTrackId: 'bnd_love',
+      isPlaying: false,
+      isMuted: false,
+      cache: {},
+      artistPoolCache: {},
+
+      async fetchPreviewData(artist, title) {
+        const key = `${artist}__${title}`.toLowerCase();
+        if (this.cache[key]) return this.cache[key];
+        try {
+          const term = encodeURIComponent(`${artist} ${title}`);
+          const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=6`);
+          const json = await res.json();
+          if (json.results && json.results.length) {
+            const normArtist = artist.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const match = json.results.find(r =>
+              r.previewUrl && r.artistName && r.artistName.toLowerCase().replace(/[^a-z0-9]/g, '').includes(normArtist.slice(0, 5))
+            ) || json.results.find(r => r.previewUrl);
+            if (match && match.previewUrl) {
+              const item = {
+                previewUrl: match.previewUrl,
+                trackName: match.trackName || title,
+                artistName: match.artistName || artist,
+                artwork: (match.artworkUrl100 || '').replace('100x100', '300x300')
+              };
+              this.cache[key] = item;
+              return item;
+            }
+          }
+        } catch (err) {
+          console.warn('iTunes lookup error:', err);
+        }
+        return null;
+      },
+
+      async fetchAllArtistTracks(groupId) {
+        if (this.artistPoolCache[groupId]) return this.artistPoolCache[groupId];
+        const group = GROUPS.find(g => g.id === groupId);
+        if (!group) return [];
+        try {
+          const term = encodeURIComponent(group.artistSearch);
+          const res = await fetch(`https://itunes.apple.com/search?term=${term}&entity=song&limit=120`);
+          const json = await res.json();
+          const normKey = group.artistSearch.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5);
+          const seen = new Set();
+          const list = [];
+          (json.results || []).forEach(r => {
+            if (!r.previewUrl || !r.trackName || !r.artistName) return;
+            const aNorm = r.artistName.toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (!aNorm.includes(normKey)) return;
+            const cleanTitle = r.trackName.replace(/\s*\(Inst\.?.*?\)/i, '').trim();
+            if (/instrumental|inst\.|karaoke|sped up/i.test(r.trackName)) return;
+            const dedup = cleanTitle.toLowerCase();
+            if (seen.has(dedup)) return;
+            seen.add(dedup);
+            list.push({
+              title: r.trackName,
+              artist: group.name,
+              groupId: group.id,
+              previewUrl: r.previewUrl,
+              artwork: (r.artworkUrl100 || '').replace('100x100', '300x300')
+            });
+          });
+          this.artistPoolCache[groupId] = list;
+          return list;
+        } catch (err) {
+          console.warn('Discography fetch error:', err);
+          return [];
+        }
+      },
+
+      updateUI() {
+        const playBtn = document.getElementById('playPauseBtn');
+        const muteBtn = document.getElementById('muteBtn');
+        const eq = document.getElementById('eqContainer');
+        if (playBtn) playBtn.textContent = this.isPlaying ? '⏸' : '▶';
+        if (muteBtn) muteBtn.textContent = this.isMuted ? '🔇' : '🔊';
+        if (eq) eq.classList.toggle('playing', this.isPlaying && !this.isMuted);
+      },
+
+      stopOriginal() {
+        const audio = document.getElementById('directAudio');
+        if (audio) {
+          audio.pause();
+          audio.onended = null;
+        }
+        this.isPlaying = false;
+        this.updateUI();
+      },
+
+      async playTrack(trackId) {
+        const meta = SIGNATURE_TRACKS[trackId] || SIGNATURE_TRACKS.bnd_love;
+        this.currentTrackId = trackId;
+        await this.playCustomTrack(meta.artist, meta.title, meta.label, '🎧 Brano della Scheda');
+      },
+
+      async playCustomTrack(artist, title, customLabel, modeText) {
+        stopQuizAudio();
+        stopPlatformAudio();
+
+        const label = customLabel || `${artist} — ${title}`;
+        const titleEl = document.getElementById('nowPlayingTitle');
+        const modeEl = document.getElementById('playerModeLabel');
+        if (titleEl) titleEl.textContent = label;
+        if (modeEl) modeEl.textContent = modeText || '🎧 Radio K-pop Random';
+
+        const data = await this.fetchPreviewData(artist, title);
+        if (data && data.previewUrl) {
+          const audio = document.getElementById('directAudio');
+          audio.src = data.previewUrl;
+          audio.muted = this.isMuted;
+          audio.volume = 0.65;
+          audio.onended = () => {
+            if (this.isPlaying && !this.isMuted) {
+              this.playRandomTrack();
+            }
+          };
+          try {
+            await audio.play();
+            this.isPlaying = true;
+            this.updateUI();
+            return;
+          } catch (e) {
+            console.warn('Autoplay bloccato o interrotto:', e);
+          }
+        }
+        this.isPlaying = false;
+        this.updateUI();
+      },
+
+      async playRandomTrack() {
+        const groupKeys = Object.keys(SONG_CATALOG);
+        for (let attempt = 0; attempt < 5; attempt++) {
+          const gKey = groupKeys[Math.floor(Math.random() * groupKeys.length)];
+          const g = SONG_CATALOG[gKey];
+          const title = g.songs[Math.floor(Math.random() * g.songs.length)];
+          const data = await this.fetchPreviewData(g.artist, title);
+          if (data && data.previewUrl) {
+            await this.playCustomTrack(g.artist, title, `${g.label} — ${title}`, '🎧 Radio K-pop Random');
+            return;
+          }
+        }
+        const randId = TRACK_ORDER[Math.floor(Math.random() * TRACK_ORDER.length)];
+        await this.playTrack(randId);
+      },
+
+      async togglePlay() {
+        const audio = document.getElementById('directAudio');
+        if (this.isPlaying) {
+          this.stopOriginal();
+        } else if (audio && audio.src) {
+          try {
+            audio.muted = this.isMuted;
+            await audio.play();
+            this.isPlaying = true;
+            this.updateUI();
+          } catch (e) {
+            await this.playTrack(this.currentTrackId);
+          }
+        } else {
+          await this.playTrack(this.currentTrackId);
+        }
+      },
+
+      toggleMute() {
+        this.isMuted = !this.isMuted;
+        ['directAudio', 'quizAudio', 'platformAudio'].forEach(id => {
+          const a = document.getElementById(id);
+          if (a) a.muted = this.isMuted;
+        });
+        this.updateUI();
+      }
+    };
+
+    function toggleMusic() { SoundEngine.togglePlay(); }
+    function toggleMute() { SoundEngine.toggleMute(); }
+    function nextTrack() { SoundEngine.playRandomTrack(); }
+
+    function stopQuizAudio() {
+      const a = document.getElementById('quizAudio');
+      if (a) { a.pause(); a.currentTime = 0; }
+    }
+
+    function stopPlatformAudio() {
+      const a = document.getElementById('platformAudio');
+      if (a) { a.pause(); a.onended = null; }
+      const badge = document.getElementById('platRadioBadge');
+      if (badge) badge.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 3. UI GENERALE: WELCOME, TOAST, CUORICINI, GRUPPI & PHOTOCARD
+    // =========================================================================
+    let activeGroupId = 'bnd';
+    let fingerHearts = 0;
+
+    function enterSite(withMusic) {
+      const modal = document.getElementById('welcomeModal');
+      if (modal) modal.classList.add('hidden');
+      if (withMusic) {
+        SoundEngine.playTrack('bnd_love');
+        showToast('🎧 Benvenuta Lordino! Parte IF I SAY, I LOVE YOU');
+      } else {
+        showToast('🩵 Benvenuta nel tuo Regno K-pop!');
+      }
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'bg-white/95 backdrop-blur border border-sky-200 text-slate-800 text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-lg transition-all duration-300';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function sendFingerHeart(ev) {
+      fingerHearts++;
+      const cnt = document.getElementById('heartCount');
+      if (cnt) cnt.textContent = fingerHearts;
+      const x = ev && ev.clientX ? ev.clientX : window.innerWidth - 60;
+      const y = ev && ev.clientY ? ev.clientY : 50;
+      const icons = ['🩵', '💙', '🫰', '✨'];
+      for (let i = 0; i < 4; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-heart text-xl';
+        span.textContent = icons[Math.floor(Math.random() * icons.length)];
+        span.style.left = (x - 20 + Math.random() * 40) + 'px';
+        span.style.top = (y - 10 + Math.random() * 20) + 'px';
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 1350);
+      }
+      if (fingerHearts === 1 || fingerHearts % 5 === 0) {
+        showToast(`🫰 ${fingerHearts} Finger Heart inviati al Lordino!`);
+      }
+    }
+
+    const EXCUSES = [
+      '«Con profondo rammarico informiamo il fandom che l\'ultimo biscotto è scomparso per motivi di comeback.»',
+      '«La nostra agenzia conferma che i 15 minuti di ritardo erano dovuti a un\'intensa prova di Ending Fairy davanti allo specchio.»',
+      '«Chiediamo comprensione: il divano è attualmente occupato per una maratona ufficiale di fancam in 4K.»',
+      '«Dopo attente verifiche confermiamo che la cena va ordinata d\'asporto per tutelare la salute vocale degli artisti.»',
+      '«Qualsiasi distrazione durante il film è da attribuirsi a un improvviso fanchant interiore non autorizzato.»'
+    ];
+    let excuseIdx = 0;
+    function generateExcuse() {
+      excuseIdx = (excuseIdx + 1) % EXCUSES.length;
+      document.getElementById('excuseText').textContent = EXCUSES[excuseIdx];
+      showToast('📢 Nuovo comunicato ufficiale pubblicato!');
+    }
+
+    function renderGroupSelector() {
+      const container = document.getElementById('groupSelector');
+      container.innerHTML = GROUPS.map(g => `
+        <button onclick="selectGroup('${g.id}', true)" id="grpBtn-${g.id}"
+          class="group-chip ${g.id === activeGroupId ? 'active' : 'bg-white text-slate-700 hover:border-sky-300'} border border-sky-100 rounded-2xl p-2.5 flex flex-col items-center justify-center gap-1 transition active:scale-95 shadow-sm">
+          <span class="text-xl">${g.emoji}</span>
+          <span class="text-[11px] font-extrabold tracking-tight truncate max-w-full">${g.short}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectGroup(groupId, autoPlayMusic = false) {
+      activeGroupId = groupId;
+      renderGroupSelector();
+      const g = GROUPS.find(x => x.id === groupId);
+      if (!g) return;
+
+      // Banner gruppo + Top 5 cliccabili
+      const banner = document.getElementById('groupBanner');
+      banner.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-3xl">${g.emoji}</span>
+              <h4 class="text-2xl font-black text-slate-900">${g.name}</h4>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[11px] font-extrabold">${g.fandom}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">${g.agency}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600">${g.vibe} • Debutto: <strong>${g.debut}</strong></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button onclick="SoundEngine.playTrack('${g.trackId}')" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold shadow-sm active:scale-95 transition">
+                ▶ Ascolta: ${g.signatureSong}
+              </button>
+              <a href="${g.youtube}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-xs font-bold transition">
+                📺 Video YouTube
+              </a>
+              <a href="${g.news}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white border border-sky-200 hover:bg-sky-50 text-sky-700 text-xs font-bold transition">
+                📰 Ultime News
+              </a>
+            </div>
+          </div>
+
+          <!-- Top 5 Canzoni più ascoltate -->
+          <div class="bg-sky-50/90 border border-sky-100 rounded-2xl p-4 lg:w-80 shrink-0">
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-700 mb-2.5">🔥 Top 5 Più Ascoltate</div>
+            <div class="space-y-1.5">
+              ${g.top5.map((song, idx) => `
+                <button onclick="playTopSong('${g.artistSearch.replace(/'/g, "\\'")}', '${song.replace(/'/g, "\\'")}', '${g.name.replace(/'/g, "\\'")}')"
+                  class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white hover:bg-sky-100/70 border border-sky-100 text-left transition group">
+                  <span class="text-xs font-bold text-slate-700 truncate">
+                    <span class="text-sky-500 font-black mr-1.5">${idx + 1}.</span>${song}
+                  </span>
+                  <span class="text-[11px] font-black text-sky-500 group-hover:scale-110 transition shrink-0">▶</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Griglia Photocard Membri
+      const grid = document.getElementById('membersGrid');
+      grid.innerHTML = g.members.map((m, idx) => `
+        <article onclick="openIdolModal('${g.id}', ${idx})" class="pc-card surface rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 cursor-pointer relative overflow-hidden">
+          ${m.isBias ? '<span class="absolute top-3.5 right-3.5 px-2 py-0.5 rounded-full bg-sky-500 text-white text-[10px] font-extrabold shadow-sm">🩵 Bias</span>' : ''}
+          <div class="flex items-center gap-3.5">
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-sky-100 to-blue-100 border border-sky-200 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+              ${m.emoji}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h5 class="text-base font-black text-slate-900 truncate">${m.name}</h5>
+                <span class="text-xs font-semibold text-sky-600">${m.hangul}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-500 truncate">${m.role}</div>
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 text-[10px] font-extrabold">${m.mbti}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[10px] font-bold">📍 ${m.city}</span>
+              </div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-600 line-clamp-2 leading-relaxed">${m.fact}</p>
+          <div class="text-[11px] font-extrabold text-sky-600 flex items-center justify-between pt-1 border-t border-sky-100/80">
+            <span>🎂 ${m.bday}</span>
+            <span>Apri Photocard →</span>
+          </div>
+        </article>
+      `).join('');
+
+      if (autoPlayMusic) {
+        SoundEngine.playTrack(g.trackId);
+        showToast(`${g.emoji} ${g.name} — parte ${g.signatureSong}`);
+      }
+    }
+
+    function playTopSong(artist, song, groupLabel) {
+      SoundEngine.playCustomTrack(artist, song, `${groupLabel} — ${song}`, '🔥 Top 5 Ufficiale');
+      showToast(`🎵 In ascolto: ${song}`);
+    }
+
+    function openIdolModal(groupId, memberIdx) {
+      const g = GROUPS.find(x => x.id === groupId);
+      if (!g || !g.members[memberIdx]) return;
+      const m = g.members[memberIdx];
+      const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(g.name + ' ' + m.name + ' fancam')}`;
+      document.getElementById('idolModalContent').innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-sky-400 to-blue-500 text-white flex items-center justify-center text-4xl shadow-lg shrink-0">
+              ${m.emoji}
+            </div>
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[10px] font-extrabold uppercase">${g.name}</span>
+              <h4 class="text-2xl font-black text-slate-900 mt-0.5">${m.name} <span class="text-base font-bold text-sky-500">${m.hangul}</span></h4>
+              <p class="text-xs font-bold text-slate-500">${m.role}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Compleanno</div>
+              <div class="font-extrabold text-slate-800 mt-0.5">🎂 ${m.bday}</div>
+            </div>
+            <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Città</div>
+              <div class="font-extrabold text-slate-800 mt-0.5">📍 ${m.city}</div>
+            </div>
+            <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">MBTI</div>
+              <div class="font-extrabold text-sky-700 mt-0.5">✨ ${m.mbti}</div>
+            </div>
+            <div class="bg-sky-50/80 border border-sky-100 rounded-2xl p-3">
+              <div class="text-[10px] font-bold text-slate-500 uppercase">Vibe / Colore</div>
+              <div class="font-extrabold text-slate-800 mt-0.5">🎨 ${m.color}</div>
+            </div>
+          </div>
+
+          <div class="bg-white border border-sky-100 rounded-2xl p-4">
+            <div class="text-[11px] font-extrabold uppercase text-sky-600 mb-1">Curiosità</div>
+            <p class="text-sm text-slate-700 leading-relaxed">${m.fact}</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs font-extrabold transition">
+              📺 Fancam su YouTube
+            </a>
+            <a href="${g.news}" target="_blank" rel="noopener noreferrer" class="py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold transition">
+              📰 News
+            </a>
+          </div>
+        </div>
+      `;
+      const modal = document.getElementById('idolModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeIdolModal() {
+      const modal = document.getElementById('idolModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. NAVIGAZIONE SALA GIOCHI
+    // =========================================================================
+    function switchGame(name) {
+      ['platform', 'song', 'trivia', 'idol', 'memory', 'builder'].forEach(g => {
+        const panel = document.getElementById('game-' + g);
+        const tab = document.getElementById('gameTab-' + g);
+        if (panel) panel.classList.toggle('hidden', g !== name);
+        if (tab) tab.classList.toggle('active', g === name);
+      });
+
+      if (name !== 'song') stopQuizAudio();
+      if (name !== 'platform') {
+        stopPlatformAudio();
+        Platform.running = false;
+      }
+
+      if (name === 'song') {
+        SoundEngine.stopOriginal();
+        if (!songQuizCurrent) nextSongQuizQuestion();
+      } else if (name === 'platform') {
+        resizePlatformCanvas();
+      } else {
+        // Su Quiz K-pop, Dream Group, Indovina l'Idol e Memory la musica continua
+        if (!SoundEngine.isPlaying && !SoundEngine.isMuted) {
+          SoundEngine.playRandomTrack();
+        }
+        if (name === 'trivia' && triviaQuestions.length === 0) {
+          openTriviaSetup();
+        }
+        if (name === 'builder' && builderCurrentChoices.length === 0 && builderStep === 0) {
+          initBuilderGame();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 5. GIOCO 1: IDOL RUN (PLATFORM MINIMAL + RADIO DEL GRUPPO + ICONE NITIDE)
+    // =========================================================================
+    const PLAT_CHARS = [
+      { id: 'bnd', emoji: '🚪', label: 'BND' },
+      { id: 'skz', emoji: '🐰', label: 'Lee Know' },
+      { id: 'bts', emoji: '🐻', label: 'V' },
+      { id: 'baekhyun', emoji: '🍬', label: 'Baekhyun' },
+      { id: 'enhypen', emoji: '🐧', label: 'Sunghoon' },
+      { id: 'andteam', emoji: '🌙', label: 'Yuma' },
+      { id: 'txt', emoji: '⭐', label: 'TXT' },
+      { id: 'ateez', emoji: '🏴‍☠️', label: 'ATEEZ' },
+      { id: 'p1harmony', emoji: '⚡', label: 'P1H' },
+      { id: 'nctdream', emoji: '💚', label: 'DREAM' }
+    ];
+
+    const SKY_THEMES = [
+      { top: '#e0f2fe', bottom: '#f8fafc', ground: '#bae6fd', line: '#38bdf8' },
+      { top: '#dbeafe', bottom: '#eff6ff', ground: '#bfdbfe', line: '#60a5fa' },
+      { top: '#e0e7ff', bottom: '#f5f3ff', ground: '#c7d2fe', line: '#818cf8' },
+      { top: '#cffafe', bottom: '#ecfeff', ground: '#a5f3fc', line: '#22d3ee' }
+    ];
+
+    const Platform = {
+      running: false,
+      width: 600,
+      height: 270,
+      groundY: 220,
+      char: PLAT_CHARS[0],
+      score: 0,
+      best: 0,
+      speed: 4.8,
+      frame: 0,
+      themeIdx: 0,
+      transitionAlpha: 0,
+      transitionText: '',
+      player: { x: 76, y: 180, vy: 0, size: 36, jumps: 0, shieldUntil: 0 },
+      obstacles: [],
+      collectibles: [],
+      particles: [],
+      floatingTexts: [],
+      clouds: [
+        { x: 90, y: 42, r: 22, s: 0.35 },
+        { x: 280, y: 66, r: 28, s: 0.25 },
+        { x: 480, y: 38, r: 20, s: 0.4 }
+      ]
+    };
+
+    function renderPlatCharPicker() {
+      const picker = document.getElementById('platCharPicker');
+      if (!picker) return;
+      picker.innerHTML = PLAT_CHARS.map(c => `
+        <button onclick="selectPlatChar('${c.id}')"
+          class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold border transition active:scale-95 ${Platform.char.id === c.id ? 'bg-sky-500 text-white border-sky-500 shadow-sm' : 'bg-white text-slate-700 border-sky-100 hover:border-sky-300'}">
+          ${c.emoji} ${c.label}
+        </button>
+      `).join('');
+    }
+
+    function selectPlatChar(id) {
+      const found = PLAT_CHARS.find(c => c.id === id);
+      if (!found) return;
+      Platform.char = found;
+      renderPlatCharPicker();
+      const ovEmoji = document.getElementById('platOverlayEmoji');
+      if (ovEmoji) ovEmoji.textContent = found.emoji;
+      if (Platform.running) {
+        playPlatformRadio(true);
+      }
+    }
+
+    function resizePlatformCanvas() {
+      const canvas = document.getElementById('platformCanvas');
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(rect.width * dpr);
+      canvas.height = Math.floor(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      Platform.width = rect.width;
+      Platform.height = rect.height;
+      Platform.groundY = Math.max(150, rect.height - 44);
+      if (!Platform.running) {
+        Platform.player.y = Platform.groundY - Platform.player.size;
+      }
+    }
+
+    async function playPlatformRadio(triggerTransition = false) {
+      if (!Platform.running) return;
+      const groupId = Platform.char.id;
+      const group = GROUPS.find(g => g.id === groupId) || GROUPS[0];
+      let pool = await SoundEngine.fetchAllArtistTracks(groupId);
+      let track = null;
+
+      if (pool && pool.length) {
+        track = pool[Math.floor(Math.random() * pool.length)];
+      } else {
+        const title = group.top5[Math.floor(Math.random() * group.top5.length)] || group.signatureSong;
+        const data = await SoundEngine.fetchPreviewData(group.artistSearch, title);
+        if (data && data.previewUrl) {
+          track = { title: data.trackName || title, artist: group.name, previewUrl: data.previewUrl };
+        }
+      }
+
+      if (!Platform.running || !track || !track.previewUrl) return;
+
+      const audio = document.getElementById('platformAudio');
+      audio.src = track.previewUrl;
+      audio.muted = SoundEngine.isMuted;
+      audio.volume = 0.65;
+      audio.onended = () => {
+        if (Platform.running) playPlatformRadio(true);
+      };
+
+      const badge = document.getElementById('platRadioBadge');
+      const label = document.getElementById('platRadioTrack');
+      if (badge && label) {
+        label.textContent = `${group.emoji} ${group.short} — ${track.title}`;
+        badge.classList.remove('hidden');
+      }
+
+      if (triggerTransition) {
+        Platform.themeIdx = (Platform.themeIdx + 1) % SKY_THEMES.length;
+        Platform.transitionAlpha = 0.95;
+        Platform.transitionText = `🎵 ${track.title}`;
+        for (let i = 0; i < 14; i++) {
+          Platform.particles.push({
+            x: Math.random() * Platform.width,
+            y: Math.random() * (Platform.groundY - 20),
+            vx: (Math.random() - 0.5) * 2.4,
+            vy: -1 - Math.random() * 2,
+            life: 40 + Math.random() * 20,
+            color: '#0ea5e9',
+            size: 3 + Math.random() * 3
+          });
+        }
+      }
+
+      try {
+        await audio.play();
+      } catch (e) {
+        console.warn('Platform audio play error:', e);
+      }
+    }
+
+    function startPlatformGame() {
+      resizePlatformCanvas();
+      SoundEngine.stopOriginal();
+      stopQuizAudio();
+
+      Platform.running = true;
+      Platform.score = 0;
+      Platform.speed = 4.8;
+      Platform.frame = 0;
+      Platform.obstacles = [];
+      Platform.collectibles = [];
+      Platform.particles = [];
+      Platform.floatingTexts = [];
+      Platform.player = { x: 74, y: Platform.groundY - 36, vy: 0, size: 36, jumps: 0, shieldUntil: 0 };
+
+      document.getElementById('platScore').textContent = '0';
+      document.getElementById('platOverlay').classList.add('hidden');
+      playPlatformRadio(false);
+    }
+
+    function platformJump() {
+      if (!Platform.running) {
+        startPlatformGame();
+        return;
+      }
+      if (Platform.player.jumps < 2) {
+        Platform.player.vy = Platform.player.jumps === 0 ? -11.4 : -10.2;
+        Platform.player.jumps++;
+        for (let i = 0; i < 6; i++) {
+          Platform.particles.push({
+            x: Platform.player.x + 18,
+            y: Platform.player.y + Platform.player.size,
+            vx: -1.5 - Math.random() * 2,
+            vy: (Math.random() - 0.5) * 2.2,
+            life: 22,
+            color: '#38bdf8',
+            size: 3.5
+          });
+        }
+      }
+    }
+
+    function gameOverPlatform() {
+      Platform.running = false;
+      stopPlatformAudio();
+      if (Platform.score > Platform.best) {
+        Platform.best = Platform.score;
+        document.getElementById('platBest').textContent = Platform.best;
+      }
+      document.getElementById('platOverlayEmoji').textContent = Platform.char.emoji;
+      document.getElementById('platOverlayTitle').textContent = `Paparazzi schivati! Punti: ${Platform.score}`;
+      document.getElementById('platOverlaySub').textContent = `Record attuale: ${Platform.best} pt. Riprova subito!`;
+      document.getElementById('platOverlay').classList.remove('hidden');
+    }
+
+    function platformLoop() {
+      const canvas = document.getElementById('platformCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const W = Platform.width;
+        const H = Platform.height;
+        const G = Platform.groundY;
+        const theme = SKY_THEMES[Platform.themeIdx];
+
+        // Sfondo cielo pastello
+        ctx.save();
+        ctx.globalAlpha = 1;
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, theme.top);
+        grad.addColorStop(1, theme.bottom);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Nuvole minimal
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        Platform.clouds.forEach(c => {
+          if (Platform.running) {
+            c.x -= c.s;
+            if (c.x < -60) c.x = W + 60;
+          }
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+          ctx.arc(c.x + c.r * 0.85, c.y + 4, c.r * 0.78, 0, Math.PI * 2);
+          ctx.arc(c.x - c.r * 0.8, c.y + 5, c.r * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Terreno
+        ctx.fillStyle = theme.ground;
+        ctx.fillRect(0, G, W, H - G);
+        ctx.fillStyle = theme.line;
+        ctx.fillRect(0, G, W, 3);
+
+        if (Platform.running) {
+          Platform.frame++;
+          if (Platform.frame % 6 === 0) {
+            Platform.score++;
+            document.getElementById('platScore').textContent = Platform.score;
+          }
+          Platform.speed = Math.min(9.5, 4.8 + Platform.score * 0.004);
+
+          // Fisica giocatore
+          const p = Platform.player;
+          p.vy += 0.62;
+          p.y += p.vy;
+          if (p.y >= G - p.size) {
+            p.y = G - p.size;
+            p.vy = 0;
+            p.jumps = 0;
+          }
+
+          // Spawn ostacoli
+          if (Platform.frame % Math.max(48, Math.floor(88 - Platform.speed * 4)) === 0) {
+            const r = Math.random();
+            if (r < 0.42) {
+              Platform.obstacles.push({ x: W + 30, y: G - 34, size: 32, emoji: '📸' });
+            } else if (r < 0.76) {
+              Platform.obstacles.push({ x: W + 30, y: G - 36, size: 34, emoji: '🪧' });
+            } else {
+              Platform.obstacles.push({ x: W + 30, y: G - 86, size: 30, emoji: '🛸' });
+            }
+          }
+
+          // Spawn bonus
+          if (Platform.frame % 105 === 0) {
+            const roll = Math.random();
+            const item = roll < 0.55
+              ? { emoji: '🩵', pts: 15, shield: false }
+              : (roll < 0.85 ? { emoji: '💎', pts: 25, shield: false } : { emoji: '🕶️', pts: 10, shield: true });
+            Platform.collectibles.push({
+              x: W + 30,
+              y: G - 62 - Math.random() * 54,
+              size: 28,
+              ...item
+            });
+          }
+
+          // Aggiorna ostacoli e collisioni
+          const now = Date.now();
+          const hasShield = p.shieldUntil > now;
+          for (let i = Platform.obstacles.length - 1; i >= 0; i--) {
+            const o = Platform.obstacles[i];
+            o.x -= Platform.speed;
+            if (o.x < -50) {
+              Platform.obstacles.splice(i, 1);
+              continue;
+            }
+            const dx = (p.x + p.size / 2) - (o.x + o.size / 2);
+            const dy = (p.y + p.size / 2) - (o.y + o.size / 2);
+            if (Math.hypot(dx, dy) < 23) {
+              if (hasShield) {
+                Platform.obstacles.splice(i, 1);
+                Platform.floatingTexts.push({ x: o.x, y: o.y, text: 'VIP!', life: 28 });
+              } else {
+                gameOverPlatform();
+                break;
+              }
+            }
+          }
+
+          // Aggiorna bonus
+          for (let i = Platform.collectibles.length - 1; i >= 0; i--) {
+            const c = Platform.collectibles[i];
+            c.x -= Platform.speed * 0.92;
+            if (c.x < -40) {
+              Platform.collectibles.splice(i, 1);
+              continue;
+            }
+            const dx = (p.x + p.size / 2) - (c.x + c.size / 2);
+            const dy = (p.y + p.size / 2) - (c.y + c.size / 2);
+            if (Math.hypot(dx, dy) < 28) {
+              Platform.score += c.pts;
+              document.getElementById('platScore').textContent = Platform.score;
+              if (c.shield) {
+                p.shieldUntil = Date.now() + 6000;
+                Platform.floatingTexts.push({ x: c.x, y: c.y, text: '🕶️ SCUDO 6s', life: 36 });
+              } else {
+                Platform.floatingTexts.push({ x: c.x, y: c.y, text: `+${c.pts}`, life: 30 });
+              }
+              Platform.collectibles.splice(i, 1);
+            }
+          }
+        }
+
+        // Disegna ostacoli (100% nitidi con badge bianco)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        Platform.obstacles.forEach(o => {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#bae6fd';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(o.x + o.size / 2, o.y + o.size / 2, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '20px sans-serif';
+          ctx.fillText(o.emoji, o.x + o.size / 2, o.y + o.size / 2 + 1);
+        });
+
+        // Disegna bonus (100% nitidi)
+        Platform.collectibles.forEach(c => {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(c.x + c.size / 2, c.y + c.size / 2, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '18px sans-serif';
+          ctx.fillText(c.emoji, c.x + c.size / 2, c.y + c.size / 2 + 1);
+        });
+
+        // Disegna giocatore (ombra leggera + cerchio bianco ad alto contrasto + icona nitida)
+        const p = Platform.player;
+        ctx.fillStyle = 'rgba(2, 132, 199, 0.16)';
+        ctx.beginPath();
+        ctx.ellipse(p.x + p.size / 2, G + 2, 16, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = p.shieldUntil > Date.now() ? '#f59e0b' : '#0ea5e9';
+        ctx.lineWidth = p.shieldUntil > Date.now() ? 3.5 : 2.5;
+        ctx.beginPath();
+        ctx.arc(p.x + p.size / 2, p.y + p.size / 2, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '24px sans-serif';
+        ctx.fillText(Platform.char.emoji, p.x + p.size / 2, p.y + p.size / 2 + 1);
+
+        // Particelle
+        for (let i = Platform.particles.length - 1; i >= 0; i--) {
+          const pt = Platform.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.life--;
+          if (pt.life <= 0) {
+            Platform.particles.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, pt.life / 45);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Testi fluttuanti (+pt)
+        ctx.globalAlpha = 1;
+        ctx.font = 'bold 12px Inter, sans-serif';
+        for (let i = Platform.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = Platform.floatingTexts[i];
+          ft.y -= 1.1;
+          ft.life--;
+          if (ft.life <= 0) {
+            Platform.floatingTexts.splice(i, 1);
+            continue;
+          }
+          ctx.globalAlpha = Math.max(0, ft.life / 30);
+          ctx.fillStyle = '#0369a1';
+          ctx.fillText(ft.text, ft.x + 14, ft.y);
+        }
+
+        // Mini transizione cambio traccia
+        if (Platform.transitionAlpha > 0.01) {
+          ctx.globalAlpha = Platform.transitionAlpha * 0.25;
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(0, 0, W, H);
+          ctx.globalAlpha = Platform.transitionAlpha;
+          ctx.fillStyle = '#0369a1';
+          ctx.font = 'bold 14px Inter, sans-serif';
+          ctx.fillText(Platform.transitionText, W / 2, 34);
+          Platform.transitionAlpha *= 0.94;
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(platformLoop);
+    }
+
+    // =========================================================================
+    // 6. GIOCO 2: MEGA QUIZ AUDIO (TUTTE LE TRACCE UFFICIALI DISPONIBILI)
+    // =========================================================================
+    let songQuizFilter = 'mix';
+    let songQuizScore = 0;
+    let songQuizTotal = 0;
+    let songQuizStreak = 0;
+    let songQuizCurrent = null;
+    let songQuizAnswered = false;
+
+    function renderSongQuizFilters() {
+      const box = document.getElementById('songQuizFilters');
+      if (!box) return;
+      const items = [{ id: 'mix', emoji: '🎲', label: 'Mix Tutti' }, ...GROUPS.map(g => ({ id: g.id, emoji: g.emoji, label: g.short }))];
+      box.innerHTML = items.map(it => `
+        <button onclick="setSongQuizFilter('${it.id}')"
+          class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold border transition active:scale-95 ${songQuizFilter === it.id ? 'bg-sky-500 text-white border-sky-500 shadow-sm' : 'bg-white text-slate-700 border-sky-100 hover:border-sky-300'}">
+          ${it.emoji} ${it.label}
+        </button>
+      `).join('');
+    }
+
+    function setSongQuizFilter(id) {
+      songQuizFilter = id;
+      renderSongQuizFilters();
+      nextSongQuizQuestion();
+    }
+
+    async function nextSongQuizQuestion() {
+      stopQuizAudio();
+      songQuizAnswered = false;
+
+      const statusEl = document.getElementById('songQuizStatus');
+      const optsEl = document.getElementById('songQuizOptions');
+      const fbEl = document.getElementById('songQuizFeedback');
+      const coverEl = document.getElementById('songQuizCover');
+      const fallbackEl = document.getElementById('songQuizCoverFallback');
+      const countBadge = document.getElementById('songQuizCountBadge');
+
+      if (statusEl) statusEl.textContent = '⏳ Caricamento anteprima ufficiale...';
+      if (fbEl) fbEl.textContent = '';
+      if (optsEl) optsEl.innerHTML = '';
+      if (coverEl) { coverEl.classList.add('hidden', 'blur-md', 'scale-110'); }
+      if (fallbackEl) fallbackEl.classList.remove('hidden');
+
+      const chosenGroupId = songQuizFilter === 'mix'
+        ? GROUPS[Math.floor(Math.random() * GROUPS.length)].id
+        : songQuizFilter;
+
+      const pool = await SoundEngine.fetchAllArtistTracks(chosenGroupId);
+      const groupObj = GROUPS.find(g => g.id === chosenGroupId) || GROUPS[0];
+
+      if (countBadge) {
+        countBadge.textContent = pool.length
+          ? `${pool.length} tracce disponibili per ${groupObj.name}`
+          : `Catalogo base ${groupObj.name}`;
+      }
+
+      if (!pool || pool.length < 4) {
+        if (statusEl) statusEl.textContent = '⚠️ Riprova o seleziona un altro gruppo per caricare le anteprime.';
+        return;
+      }
+
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const target = shuffled[0];
+      const options = shuffled.slice(0, 4).sort(() => Math.random() - 0.5);
+      songQuizCurrent = target;
+
+      if (target.artwork && coverEl && fallbackEl) {
+        coverEl.src = target.artwork;
+        coverEl.classList.remove('hidden');
+        fallbackEl.classList.add('hidden');
+      }
+
+      if (optsEl) {
+        optsEl.innerHTML = options.map((opt, idx) => `
+          <button onclick="answerSongQuiz(${idx}, ${JSON.stringify(opt.title).replace(/"/g, '&quot;')})" id="sqOpt-${idx}"
+            class="p-3.5 rounded-2xl bg-white border border-sky-100 hover:border-sky-400 hover:bg-sky-50/50 text-left text-xs sm:text-sm font-bold text-slate-800 transition active:scale-[0.99]">
+            <span class="text-sky-500 font-black mr-2">${['A', 'B', 'C', 'D'][idx]}.</span>${opt.title}
+          </button>
+        `).join('');
+      }
+
+      const audio = document.getElementById('quizAudio');
+      audio.src = target.previewUrl;
+      audio.muted = SoundEngine.isMuted;
+      audio.volume = 0.7;
+      try {
+        await audio.play();
+        if (statusEl) statusEl.textContent = `🎧 In riproduzione (${groupObj.emoji} ${groupObj.name}) — Quale brano è?`;
+      } catch (e) {
+        if (statusEl) statusEl.textContent = '🔊 Clicca "Riascolta Anteprima" per far partire il brano!';
+      }
+    }
+
+    function replayQuizAudio() {
+      const audio = document.getElementById('quizAudio');
+      if (!audio || !audio.src) {
+        nextSongQuizQuestion();
+        return;
+      }
+      audio.currentTime = 0;
+      audio.muted = SoundEngine.isMuted;
+      audio.play().catch(() => {});
+    }
+
+    function answerSongQuiz(idx, chosenTitle) {
+      if (songQuizAnswered || !songQuizCurrent) return;
+      songQuizAnswered = true;
+      songQuizTotal++;
+      const ok = chosenTitle === songQuizCurrent.title;
+      const btn = document.getElementById('sqOpt-' + idx);
+      const fb = document.getElementById('songQuizFeedback');
+      const cover = document.getElementById('songQuizCover');
+      if (cover) cover.classList.remove('blur-md', 'scale-110');
+
+      if (ok) {
+        songQuizScore++;
+        songQuizStreak++;
+        if (btn) btn.className = 'p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-left text-xs sm:text-sm font-extrabold text-emerald-800';
+        fb.className = 'text-center text-xs font-extrabold text-emerald-600';
+        fb.textContent = `✨ Esatto! Era "${songQuizCurrent.title}" (${songQuizCurrent.artist})!`;
+      } else {
+        songQuizStreak = 0;
+        if (btn) btn.className = 'p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-left text-xs sm:text-sm font-extrabold text-rose-800';
+        fb.className = 'text-center text-xs font-extrabold text-rose-600';
+        fb.textContent = `Ops! Era "${songQuizCurrent.title}" (${songQuizCurrent.artist}).`;
+      }
+      document.getElementById('songQuizScore').textContent = songQuizScore;
+      document.getElementById('songQuizTotal').textContent = songQuizTotal;
+      document.getElementById('songQuizStreak').textContent = songQuizStreak;
+    }
+
+    // =========================================================================
+    // 6B. GIOCO 2B: QUIZ K-POP (GRUPPO -> DIFFICOLTÀ -> 10 DOMANDE CASUALI)
+    // =========================================================================
+    let triviaSelectedGroup = 'bnd';
+    let triviaDifficulty = 'facile';
+    let triviaQuestions = [];
+    let triviaIndex = 0;
+    let triviaScore = 0;
+    let triviaAnswered = false;
+
+    const TRIVIA_DIFF_LABELS = {
+      facile: '🌱 Facile',
+      medio: '⚡ Medio',
+      difficile: '🔥 Difficile',
+      ultimate: '👑 Ultimate'
+    };
+
+    const CURATED_TRIVIA = {
+      facile: [
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Come si chiama il fandom ufficiale dei BOYNEXTDOOR?', a: 'ONEDOOR', wrong: ['STAY', 'MOA', 'ENGENE'] },
+        { groupId: 'skz', tag: 'Stray Kids', q: 'Chi è il leader degli Stray Kids?', a: 'Bang Chan', wrong: ['Lee Know', 'Hyunjin', 'Felix'] },
+        { groupId: 'bts', tag: 'BTS', q: 'In che anno hanno debuttato i BTS?', a: '2013', wrong: ['2015', '2016', '2018'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'Qual è l\'etichetta fondata da Baekhyun?', a: 'INB100', wrong: ['KOZ Entertainment', 'KQ Entertainment', 'FNC Entertainment'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'Quale celebre brano R&B è uno dei grandi successi solisti di Baekhyun?', a: 'UN Village', wrong: ['Back Door', 'Blue Hour', 'Beatbox'] },
+        { groupId: 'enhypen', tag: 'ENHYPEN', q: 'Quale sport praticava a livello agonistico Sunghoon prima del debutto?', a: 'Pattinaggio artistico su ghiaccio', wrong: ['Nuoto', 'Scherma', 'Taekwondo'] },
+        { groupId: 'andteam', tag: '&TEAM', q: 'Come si chiama il fandom ufficiale degli &TEAM?', a: 'LUNÉ', wrong: ['ONEDOOR', 'MOA', 'ATINY'] },
+        { groupId: 'txt', tag: 'TXT', q: 'Come si chiama il fandom ufficiale dei TXT?', a: 'MOA', wrong: ['ARMY', 'ATINY', 'P1ece'] },
+        { groupId: 'ateez', tag: 'ATEEZ', q: 'Qual è il soprannome del leader Hongjoong negli ATEEZ?', a: 'Captain', wrong: ['Chef', 'Prince', 'Boss'] },
+        { groupId: 'p1harmony', tag: 'P1Harmony', q: 'Come si chiama il fandom ufficiale dei P1Harmony?', a: 'P1ece', wrong: ['STAY', 'LUNÉ', 'ENGENE'] },
+        { groupId: 'nctdream', tag: 'NCT DREAM', q: 'Quale di questi brani è una celebre hit degli NCT DREAM?', a: 'Beatbox', wrong: ['WONDERLAND', 'UN Village', 'Back to Life'] }
+      ],
+      medio: [
+        { groupId: 'skz', tag: 'Stray Kids', q: 'Quanti gatti ha Lee Know (Soonie, Doongie e Dori)?', a: '3', wrong: ['1', '2', '4'] },
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Quale membro dei BOYNEXTDOOR è famoso per la passione per gli acquari e i pesci?', a: 'Leehan', wrong: ['Sungho', 'Riwoo', 'Woonhak'] },
+        { groupId: 'bts', tag: 'BTS', q: 'Qual è il vero nome di V dei BTS?', a: 'Kim Taehyung', wrong: ['Kim Namjoon', 'Min Yoongi', 'Jung Hoseok'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'Con quale soprannome è celebre Baekhyun per il suo incredibile talento sul palco?', a: 'Genius Idol', wrong: ['Ice Prince', 'Golden Maknae', 'Captain'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'Quale genere musicale caratterizza maggiormente la discografia solista di Baekhyun?', a: 'R&B', wrong: ['Heavy Metal', 'Trot', 'Techno'] },
+        { groupId: 'enhypen', tag: 'ENHYPEN', q: 'Chi è il leader degli ENHYPEN?', a: 'Jungwon', wrong: ['Sunghoon', 'Jay', 'Jake'] },
+        { groupId: 'andteam', tag: '&TEAM', q: 'Quale membro degli &TEAM è il leader del gruppo?', a: 'EJ', wrong: ['Yuma', 'K', 'Maki'] },
+        { groupId: 'txt', tag: 'TXT', q: 'Quale membro dei TXT è soprannominato "4th Gen It Boy"?', a: 'Yeonjun', wrong: ['Soobin', 'Beomgyu', 'Taehyun'] },
+        { groupId: 'ateez', tag: 'ATEEZ', q: 'Quale membro degli ATEEZ è famoso per spaccare mele a mani nude mentre canta?', a: 'Jongho', wrong: ['San', 'Mingi', 'Yunho'] },
+        { groupId: 'p1harmony', tag: 'P1Harmony', q: 'In quale città canadese è nato Keeho dei P1Harmony?', a: 'Toronto', wrong: ['Vancouver', 'Montreal', 'Ottawa'] },
+        { groupId: 'nctdream', tag: 'NCT DREAM', q: 'Quale membro degli NCT DREAM è noto per la sua iconica risata da delfino?', a: 'Chenle', wrong: ['Jisung', 'Renjun', 'Jaemin'] }
+      ],
+      difficile: [
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Qual è il vero nome di nascita di Taesan dei BOYNEXTDOOR?', a: 'Han Dong-min', wrong: ['Park Sungho', 'Kim Dong-hyun', 'Lee Sang-hyeok'] },
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'In quale città della provincia di Gangwon è nato Sungho?', a: 'Wonju', wrong: ['Suwon', 'Busan', 'Gwangju'] },
+        { groupId: 'skz', tag: 'Stray Kids', q: 'Come si chiama la sub-unit di produzione formata da Bang Chan, Changbin e Han?', a: '3RACHA', wrong: ['DANCERACHA', 'VOCALRACHA', 'SKZ-PRO'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'In quale città sudcoreana è nato Baekhyun?', a: 'Bucheon', wrong: ['Busan', 'Daegu', 'Incheon'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'Quale di questi brani NON è presente nella Top 5 di Baekhyun sul sito?', a: 'Bloody Paradise', wrong: ['UN Village', 'Candy', 'Bambi'] },
+        { groupId: 'txt', tag: 'TXT', q: 'In quale città degli Stati Uniti è nato Hueningkai dei TXT?', a: 'Honolulu', wrong: ['Seattle', 'Los Angeles', 'Chicago'] },
+        { groupId: 'andteam', tag: '&TEAM', q: 'Quale membro degli &TEAM parla fluentemente giapponese, tedesco e inglese?', a: 'Maki', wrong: ['Yuma', 'Nicholas', 'Fuma'] },
+        { groupId: 'p1harmony', tag: 'P1Harmony', q: 'Quale membro dei P1Harmony ha vinto il talent show K-pop Star 6 da giovanissimo?', a: 'Jongseob', wrong: ['Soul', 'Intak', 'Jiung'] },
+        { groupId: 'enhypen', tag: 'ENHYPEN', q: 'Quale membro degli ENHYPEN è originario di Okayama in Giappone?', a: 'Ni-ki', wrong: ['Jay', 'Jake', 'Sunoo'] },
+        { groupId: 'bts', tag: 'BTS', q: 'Quale dei seguenti membri dei BTS è nato a Daegu insieme a V?', a: 'Suga', wrong: ['Jimin', 'Jungkook', 'J-Hope'] },
+        { groupId: 'ateez', tag: 'ATEEZ', q: 'In quale città è nato San degli ATEEZ?', a: 'Namhae', wrong: ['Jinju', 'Pohang', 'Anyang'] },
+        { groupId: 'nctdream', tag: 'NCT DREAM', q: 'In quale città cinese è nato Renjun degli NCT DREAM?', a: 'Jilin', wrong: ['Shanghai', 'Pechino', 'Shenzhen'] }
+      ],
+      ultimate: [
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Quale K-drama ospita la colonna sonora ufficiale "Lucky Charm" dei BOYNEXTDOOR?', a: 'Miss Night and Day', wrong: ['Lovely Runner', 'Queen of Tears', 'Twinkling Watermelon'] },
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Qual è l\'ordine esatto del soprannome del trio MC di M Countdown con Jaehyun, Sohee e Sung Hanbin?', a: 'MeongTtoCat', wrong: ['CatMeongTto', 'TtoMeongCat', 'MeongCatTto'] },
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Come si chiama l\'edizione fisica compatta del terzo EP "19.99" dei BOYNEXTDOOR?', a: 'Clink ver.', wrong: ['Mini ver.', 'Pocket ver.', 'Door ver.'] },
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Prima di KOZ Entertainment, in quale agenzia si è formato Taesan?', a: 'Source Music', wrong: ['YG Entertainment', 'SM Entertainment', 'JYP Entertainment'] },
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Quale traduzione letterale corrisponde al titolo coreano "부모님 관람불가" di "Dangerous"?', a: 'Vietato alla visione dei genitori', wrong: ['Vietato ai minori di 18 anni', 'Vietato uscire dopo mezzanotte', 'Vietato innamorarsi'] },
+        { groupId: 'bnd', tag: 'BOYNEXTDOOR', q: 'Quale brano del debutto giapponese "AND," dei BOYNEXTDOOR è l\'unico inedito in giapponese?', a: 'GOOD DAY', wrong: ['Fadeaway', 'Amnesia', 'Is That True?'] },
+        { groupId: 'skz', tag: 'Stray Kids', q: 'Cosa significa letteralmente il titolo coreano "소리꾼" (Sorikkun) del brano "Thunderous"?', a: 'Cantore tradizionale / chi alza la voce', wrong: ['Fulmine notturno', 'Tuono d\'inverno', 'Tamburo reale'] },
+        { groupId: 'skz', tag: 'Stray Kids', q: 'Cosa significa il codice numerico 1-4-3 nel titolo "Case 143" degli Stray Kids?', a: 'I (1) LOVE (4) YOU (3)', wrong: ['14 Marzo (White Day)', '143 battiti al minuto', '1 anno, 4 mesi, 3 giorni'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'In quale data esatta ha debuttato come solista Baekhyun?', a: '10 Luglio 2019 (Solo)', wrong: ['25 Marzo 2018', '30 Novembre 2020', '4 Marzo 2019'] },
+        { groupId: 'baekhyun', tag: 'Baekhyun', q: 'Quale verso in inglese appartiene al brano "Candy" di Baekhyun?', a: 'Got me feeling like a pop rocks, strawberry, bubble gum.', wrong: ['Rolling, rolling, rolling hills — UN Village hill.', 'Smooth like butter, like a criminal undercover.', 'You\'re my earth, wind, and fire.'] }
+      ]
+    };
+
+    function pickWrongOptions(pool, correctVal, count = 3) {
+      const unique = [...new Set(pool.filter(v => v && v !== correctVal))];
+      return unique.sort(() => Math.random() - 0.5).slice(0, count);
+    }
+
+    function renderTriviaSetup() {
+      const picker = document.getElementById('triviaGroupPicker');
+      if (picker) {
+        const items = [
+          { id: 'mix', emoji: '🎲', label: 'Mix Tutti' },
+          ...GROUPS.map(g => ({ id: g.id, emoji: g.emoji, label: g.short }))
+        ];
+        picker.innerHTML = items.map(it => `
+          <button onclick="selectTriviaGroup('${it.id}')"
+            class="px-3 py-2.5 rounded-2xl text-xs font-extrabold border transition flex items-center justify-center gap-1.5 active:scale-95 ${triviaSelectedGroup === it.id ? 'bg-sky-500 text-white border-sky-500 shadow-sm' : 'bg-white text-slate-700 border-sky-100 hover:border-sky-300'}">
+            <span>${it.emoji}</span>
+            <span class="truncate">${it.label}</span>
+          </button>
+        `).join('');
+      }
+
+      ['facile', 'medio', 'difficile', 'ultimate'].forEach(d => {
+        const btn = document.getElementById('diffBtn-' + d);
+        if (!btn) return;
+        if (d === triviaDifficulty) {
+          btn.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border transition bg-sky-500 text-white border-sky-500 shadow-sm';
+        } else {
+          btn.className = 'px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border transition bg-white text-slate-700 border-sky-100 hover:border-sky-300';
+        }
+      });
+
+      const summary = document.getElementById('triviaSetupSummary');
+      if (summary) {
+        const gObj = GROUPS.find(g => g.id === triviaSelectedGroup);
+        const gText = gObj ? `${gObj.emoji} ${gObj.name}` : '🎲 Mix Tutti i Gruppi';
+        summary.textContent = `${gText} • ${TRIVIA_DIFF_LABELS[triviaDifficulty]}`;
+      }
+    }
+
+    function openTriviaSetup() {
+      document.getElementById('triviaSetupStage').classList.remove('hidden');
+      document.getElementById('triviaStage').classList.add('hidden');
+      document.getElementById('triviaResultStage').classList.add('hidden');
+      const stats = document.getElementById('triviaStatsBar');
+      if (stats) { stats.classList.add('hidden'); stats.classList.remove('flex'); }
+      renderTriviaSetup();
+    }
+
+    function selectTriviaGroup(groupId) {
+      triviaSelectedGroup = groupId;
+      renderTriviaSetup();
+    }
+
+    function setTriviaDifficulty(diff) {
+      triviaDifficulty = diff;
+      renderTriviaSetup();
+    }
+
+    function generateDynamicTriviaPool(diff, groupId) {
+      const targetGroups = groupId === 'mix' ? GROUPS : GROUPS.filter(g => g.id === groupId);
+      const targetIdols = groupId === 'mix' ? ALL_IDOLS : ALL_IDOLS.filter(i => i.groupId === groupId);
+
+      const generated = [];
+      const allGroupNames = GROUPS.map(g => g.name);
+      const allFandoms = GROUPS.map(g => g.fandom);
+      const allAgencies = GROUPS.map(g => g.agency);
+      const allCities = ALL_IDOLS.map(i => i.city);
+      const allMbtis = ALL_IDOLS.map(i => i.mbti);
+      const allHanguls = ALL_IDOLS.map(i => i.hangul);
+      const allBdays = ALL_IDOLS.map(i => i.bday);
+      const allColors = ALL_IDOLS.map(i => i.color);
+      const allRoles = ALL_IDOLS.map(i => i.role.replace(/\s*\(Bias!\)/g, ''));
+      const allSongs = GROUPS.flatMap(g => g.top5);
+
+      if (diff === 'facile') {
+        targetGroups.forEach(g => {
+          generated.push({
+            groupId: g.id, tag: g.name,
+            q: `Qual è il nome del fandom ufficiale di ${g.name}?`,
+            a: g.fandom,
+            wrong: pickWrongOptions(allFandoms, g.fandom)
+          });
+          generated.push({
+            groupId: g.id, tag: g.name,
+            q: `Quale agenzia gestisce ${g.name}?`,
+            a: g.agency,
+            wrong: pickWrongOptions(allAgencies, g.agency)
+          });
+          generated.push({
+            groupId: g.id, tag: g.name,
+            q: `Quale di questi è un celebre brano di ${g.name}?`,
+            a: g.signatureSong,
+            wrong: pickWrongOptions(allSongs.filter(s => !g.top5.includes(s)), g.signatureSong)
+          });
+          if (g.members.length > 1) {
+            generated.push({
+              groupId: g.id, tag: g.name,
+              q: `Quanti membri compongono la formazione di ${g.name} presente sul sito?`,
+              a: String(g.members.length),
+              wrong: pickWrongOptions(['4', '5', '6', '7', '8', '9', '10'], String(g.members.length))
+            });
+          }
+        });
+        targetIdols.forEach(id => {
+          const cleanRole = id.role.replace(/\s*\(Bias!\)/g, '');
+          if (groupId === 'mix') {
+            generated.push({
+              groupId: id.groupId, tag: id.groupName,
+              q: `Di quale gruppo o progetto fa parte ${id.name}?`,
+              a: id.groupName,
+              wrong: pickWrongOptions(allGroupNames, id.groupName)
+            });
+          } else {
+            generated.push({
+              groupId: id.groupId, tag: id.groupName,
+              q: `Quale ruolo ricopre ${id.name} in ${id.groupName}?`,
+              a: cleanRole,
+              wrong: pickWrongOptions(allRoles, cleanRole)
+            });
+          }
+        });
+      } else if (diff === 'medio') {
+        targetGroups.forEach(g => {
+          g.top5.forEach(song => {
+            if (groupId === 'mix') {
+              generated.push({
+                groupId: g.id, tag: 'Discografia',
+                q: `Quale artista o gruppo canta il brano "${song}"?`,
+                a: g.name,
+                wrong: pickWrongOptions(allGroupNames, g.name)
+              });
+            } else {
+              const intruder = pickWrongOptions(allSongs.filter(s => !g.top5.includes(s)), '', 1)[0];
+              if (intruder && g.top5.length >= 4) {
+                generated.push({
+                  groupId: g.id, tag: g.name,
+                  q: `Quale di questi brani NON fa parte della Top 5 di ${g.name} sul sito?`,
+                  a: intruder,
+                  wrong: g.top5.filter(s => s !== song).slice(0, 3)
+                });
+              }
+            }
+          });
+          const gLyrics = ENGLISH_LYRICS.filter(l => l.artist.toLowerCase() === g.name.toLowerCase());
+          gLyrics.forEach(l => {
+            generated.push({
+              groupId: g.id, tag: g.name,
+              q: `Da quale canzone di ${g.name} è tratta la frase: "${l.quote}"?`,
+              a: l.song,
+              wrong: pickWrongOptions(allSongs, l.song)
+            });
+          });
+        });
+        targetIdols.forEach(id => {
+          generated.push({
+            groupId: id.groupId, tag: id.groupName,
+            q: `Da quale città proviene ${id.name} (${id.groupName})?`,
+            a: id.city,
+            wrong: pickWrongOptions(allCities, id.city)
+          });
+          if (groupId !== 'mix' && targetIdols.length >= 4) {
+            generated.push({
+              groupId: id.groupId, tag: id.groupName,
+              q: `Quale membro di ${id.groupName} corrisponde a questa curiosità: "${id.fact}"?`,
+              a: id.name,
+              wrong: pickWrongOptions(targetIdols.map(x => x.name), id.name)
+            });
+          }
+        });
+      } else if (diff === 'difficile') {
+        targetIdols.forEach(id => {
+          generated.push({
+            groupId: id.groupId, tag: id.groupName,
+            q: `Qual è l'MBTI di ${id.name} (${id.groupName})?`,
+            a: id.mbti,
+            wrong: pickWrongOptions(allMbtis, id.mbti)
+          });
+          generated.push({
+            groupId: id.groupId, tag: id.groupName,
+            q: `Come si scrive in Hangul il nome di ${id.name} (${id.groupName})?`,
+            a: id.hangul,
+            wrong: pickWrongOptions(allHanguls, id.hangul)
+          });
+          generated.push({
+            groupId: id.groupId, tag: id.groupName,
+            q: `Quale colore / vibe è associato a ${id.name} nella sua scheda?`,
+            a: id.color,
+            wrong: pickWrongOptions(allColors, id.color)
+          });
+        });
+      } else {
+        // Ultimate
+        targetGroups.forEach(g => {
+          generated.push({
+            groupId: g.id, tag: g.name,
+            q: `Qual è la data esatta di debutto di ${g.name}?`,
+            a: g.debut,
+            wrong: pickWrongOptions(GROUPS.map(x => x.debut), g.debut)
+          });
+        });
+        targetIdols.forEach(id => {
+          generated.push({
+            groupId: id.groupId, tag: id.groupName,
+            q: `In quale data esatta è nato ${id.name} (${id.groupName})?`,
+            a: id.bday,
+            wrong: pickWrongOptions(allBdays, id.bday)
+          });
+          generated.push({
+            groupId: id.groupId, tag: id.groupName,
+            q: `Quale membro corrisponde al nome Hangul "${id.hangul}" (${id.groupName})?`,
+            a: id.name,
+            wrong: pickWrongOptions(ALL_IDOLS.map(x => x.name), id.name)
+          });
+        });
+      }
+      return generated;
+    }
+
+    function startTriviaGame() {
+      const gId = triviaSelectedGroup;
+      const diffOrder = {
+        facile: ['facile', 'medio', 'difficile', 'ultimate'],
+        medio: ['medio', 'facile', 'difficile', 'ultimate'],
+        difficile: ['difficile', 'ultimate', 'medio', 'facile'],
+        ultimate: ['ultimate', 'difficile', 'medio', 'facile']
+      }[triviaDifficulty] || ['facile', 'medio', 'difficile', 'ultimate'];
+
+      const combined = [];
+      const seenQ = new Set();
+
+      const addCandidates = (list, limit) => {
+        for (const item of list) {
+          if (combined.length >= limit) break;
+          if (!item || !item.a || !item.wrong || item.wrong.length < 3) continue;
+          if (seenQ.has(item.q)) continue;
+          seenQ.add(item.q);
+          combined.push(item);
+        }
+      };
+
+      // 1. Prima pesca domande curate e dinamiche della difficoltà scelta per il gruppo selezionato
+      const primaryCurated = (CURATED_TRIVIA[triviaDifficulty] || [])
+        .filter(item => gId === 'mix' || item.groupId === gId)
+        .sort(() => Math.random() - 0.5);
+      const primaryDynamic = generateDynamicTriviaPool(triviaDifficulty, gId)
+        .sort(() => Math.random() - 0.5);
+
+      addCandidates(primaryCurated.slice(0, 5), 10);
+      addCandidates(primaryDynamic, 10);
+
+      // 2. Se il gruppo ha poche domande in quella specifica difficoltà (es. solisti), completa con altre domande dello STESSO gruppo
+      for (const fallbackDiff of diffOrder.slice(1)) {
+        if (combined.length >= 10) break;
+        const fbCurated = (CURATED_TRIVIA[fallbackDiff] || [])
+          .filter(item => gId === 'mix' || item.groupId === gId)
+          .sort(() => Math.random() - 0.5);
+        const fbDynamic = generateDynamicTriviaPool(fallbackDiff, gId)
+          .sort(() => Math.random() - 0.5);
+        addCandidates(fbCurated, 10);
+        addCandidates(fbDynamic, 10);
+      }
+
+      triviaQuestions = combined.sort(() => Math.random() - 0.5).slice(0, 10);
+      triviaIndex = 0;
+      triviaScore = 0;
+      triviaAnswered = false;
+
+      document.getElementById('triviaScore').textContent = '0';
+      document.getElementById('triviaTotalCount').textContent = triviaQuestions.length;
+      document.getElementById('triviaSetupStage').classList.add('hidden');
+      document.getElementById('triviaResultStage').classList.add('hidden');
+      document.getElementById('triviaStage').classList.remove('hidden');
+      const stats = document.getElementById('triviaStatsBar');
+      if (stats) { stats.classList.remove('hidden'); stats.classList.add('flex'); }
+
+      renderTriviaQuestion();
+    }
+
+    function renderTriviaQuestion() {
+      const q = triviaQuestions[triviaIndex];
+      if (!q) return;
+      triviaAnswered = false;
+      document.getElementById('triviaProgress').textContent = triviaIndex + 1;
+      document.getElementById('triviaTagBadge').textContent = q.tag;
+      document.getElementById('triviaDiffLabel').textContent = `Livello ${TRIVIA_DIFF_LABELS[triviaDifficulty]}`;
+      document.getElementById('triviaQuestionText').textContent = q.q;
+      document.getElementById('triviaFeedback').textContent = '';
+      document.getElementById('triviaNextBtn').classList.add('hidden');
+
+      const opts = [q.a, ...q.wrong.slice(0, 3)].sort(() => Math.random() - 0.5);
+      document.getElementById('triviaOptionsGrid').innerHTML = opts.map((opt, i) => `
+        <button onclick="answerTrivia(${i}, ${JSON.stringify(opt).replace(/"/g, '&quot;')})" id="trivOpt-${i}"
+          class="p-3.5 rounded-2xl bg-white border border-sky-100 hover:border-sky-400 hover:bg-sky-50/50 text-left text-xs sm:text-sm font-bold text-slate-800 transition active:scale-[0.99]">
+          <span class="text-sky-500 font-black mr-2">${['A', 'B', 'C', 'D'][i]}.</span>${opt}
+        </button>
+      `).join('');
+    }
+
+    function answerTrivia(idx, chosenVal) {
+      if (triviaAnswered) return;
+      triviaAnswered = true;
+      const q = triviaQuestions[triviaIndex];
+      const ok = chosenVal === q.a;
+      const btn = document.getElementById('trivOpt-' + idx);
+      const fb = document.getElementById('triviaFeedback');
+
+      if (ok) {
+        triviaScore++;
+        document.getElementById('triviaScore').textContent = triviaScore;
+        if (btn) btn.className = 'p-3.5 rounded-2xl bg-emerald-50 border-2 border-emerald-400 text-left text-xs sm:text-sm font-extrabold text-emerald-800';
+        fb.className = 'text-xs font-extrabold text-emerald-600';
+        fb.textContent = '✨ Risposta esatta!';
+      } else {
+        if (btn) btn.className = 'p-3.5 rounded-2xl bg-rose-50 border-2 border-rose-400 text-left text-xs sm:text-sm font-extrabold text-rose-800';
+        fb.className = 'text-xs font-extrabold text-rose-600';
+        fb.textContent = `Ops! La risposta giusta era: ${q.a}`;
+      }
+
+      const nextBtn = document.getElementById('triviaNextBtn');
+      nextBtn.textContent = triviaIndex === triviaQuestions.length - 1 ? 'Vedi Risultato 🏆' : 'Prossima Domanda →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextTriviaQuestion() {
+      if (triviaIndex < triviaQuestions.length - 1) {
+        triviaIndex++;
+        renderTriviaQuestion();
+      } else {
+        const gObj = GROUPS.find(g => g.id === triviaSelectedGroup);
+        const gLabel = gObj ? gObj.name : 'Mix Tutti i Gruppi';
+        document.getElementById('triviaStage').classList.add('hidden');
+        document.getElementById('triviaResultStage').classList.remove('hidden');
+        document.getElementById('triviaResultDiff').textContent = `${gLabel} • ${TRIVIA_DIFF_LABELS[triviaDifficulty]}`;
+        document.getElementById('triviaResultScore').textContent = `${triviaScore} / ${triviaQuestions.length}`;
+
+        let emoji = '🩵';
+        let msg = 'Ottima prova! Riprova con 10 nuove domande o cambia gruppo e difficoltà!';
+        if (triviaScore === triviaQuestions.length) {
+          emoji = '👑';
+          msg = `Punteggio perfetto su ${gLabel}! Enciclopedia K-pop vivente!`;
+        } else if (triviaScore >= Math.ceil(triviaQuestions.length * 0.7)) {
+          emoji = '🏆';
+          msg = `Risultato pazzesco su ${gLabel}!`;
+        } else if (triviaScore <= Math.floor(triviaQuestions.length * 0.3)) {
+          emoji = '🎵';
+          msg = 'Questo giro era tosto, ma ora sei pronta per la rivincita!';
+        }
+        document.getElementById('triviaResultEmoji').textContent = emoji;
+        document.getElementById('triviaResultMsg').textContent = msg;
+      }
+    }
+
+    // =========================================================================
+    // 7. GIOCO 3: INDOVINA L'IDOL
+    // =========================================================================
+    let idolQuizTarget = null;
+    let idolQuizScore = 0;
+    let idolHintLevel = 1;
+    let idolAnswered = false;
+
+    function loadIdolQuizQuestion() {
+      idolAnswered = false;
+      idolHintLevel = 1;
+      const pool = [...ALL_IDOLS].sort(() => Math.random() - 0.5);
+      idolQuizTarget = pool[0];
+      const options = pool.slice(0, 4).sort(() => Math.random() - 0.5);
+
+      document.getElementById('mysteryCardEmoji').textContent = '❓';
+      document.getElementById('mysteryCardName').textContent = 'Idol Misterioso';
+      document.getElementById('mysteryCardGroup').textContent = 'Chi sarà?';
+      document.getElementById('idolQuizFeedback').textContent = '';
+      document.getElementById('extraHintBtn').disabled = false;
+      document.getElementById('extraHintBtn').classList.remove('opacity-50');
+
+      renderIdolHints();
+      document.getElementById('idolQuizOptions').innerHTML = options.map((opt, i) => `
+        <button onclick="answerIdolQuiz(${i}, '${opt.name.replace(/'/g, "\\'")}')" id="iqOpt-${i}"
+          class="p-3.5 rounded-2xl bg-white border border-sky-100 hover:border-sky-400 hover:bg-sky-50/50 text-left transition flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-extrabold text-slate-800">${opt.name} <span class="text-slate-400 font-semibold">(${opt.groupName})</span></span>
+          <span class="text-lg">${opt.groupEmoji}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderIdolHints() {
+      if (!idolQuizTarget) return;
+      const hints = [
+        `✨ <strong>Curiosità:</strong> ${idolQuizTarget.fact}`,
+        `🎭 <strong>Ruolo &amp; MBTI:</strong> ${idolQuizTarget.role} • ${idolQuizTarget.mbti}`,
+        `📍 <strong>Origini &amp; Compleanno:</strong> ${idolQuizTarget.city} • ${idolQuizTarget.bday}`
+      ];
+      document.getElementById('idolHintsList').innerHTML = hints.slice(0, idolHintLevel).map(h => `
+        <div class="bg-white border border-sky-100 rounded-xl p-3 text-xs text-slate-700 leading-relaxed">${h}</div>
+      `).join('');
+    }
+
+    function revealExtraHint() {
+      if (idolHintLevel < 3) {
+        idolHintLevel++;
+        renderIdolHints();
+      }
+      if (idolHintLevel >= 3) {
+        document.getElementById('extraHintBtn').disabled = true;
+        document.getElementById('extraHintBtn').classList.add('opacity-50');
+      }
+    }
+
+    function answerIdolQuiz(idx, chosenName) {
+      if (idolAnswered || !idolQuizTarget) return;
+      idolAnswered = true;
+      const ok = chosenName === idolQuizTarget.name;
+      const btn = document.getElementById('iqOpt-' + idx);
+      const fb = document.getElementById('idolQuizFeedback');
+
+      document.getElementById('mysteryCardEmoji').textContent = idolQuizTarget.emoji;
+      document.getElementById('mysteryCardName').textContent = idolQuizTarget.name;
+      document.getElementById('mysteryCardGroup').textContent = idolQuizTarget.groupName;
+
+      if (ok) {
+        idolQuizScore++;
+        document.getElementById('idolQuizScore').textContent = idolQuizScore;
+        if (btn) btn.classList.add('bg-emerald-50', 'border-emerald-400');
+        fb.className = 'text-center text-xs font-extrabold text-emerald-600';
+        fb.textContent = `🩵 Bravissima! Era proprio ${idolQuizTarget.name} (${idolQuizTarget.groupName})!`;
+      } else {
+        if (btn) btn.classList.add('bg-rose-50', 'border-rose-400');
+        fb.className = 'text-center text-xs font-extrabold text-rose-600';
+        fb.textContent = `Era ${idolQuizTarget.name} dei ${idolQuizTarget.groupName}!`;
+      }
+    }
+
+    // =========================================================================
+    // 8. GIOCO 4: MEMORY VETTORIALE (10 COPPIE SVG)
+    // =========================================================================
+    const MEMORY_ICONS = [
+      { id: 'door', label: 'BND', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><rect x="10" y="6" width="20" height="28" rx="3" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2.5"/><circle cx="25" cy="21" r="2" fill="#0284c7"/></svg>' },
+      { id: 'compass', label: 'SKZ', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><circle cx="20" cy="20" r="13" fill="#e0f2fe" stroke="#0ea5e9" stroke-width="2.5"/><polygon points="20,10 24,20 20,30 16,20" fill="#0284c7"/></svg>' },
+      { id: 'whale', label: 'BTS', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M8 24c0-7 6-11 13-11 6 0 11 4 11 10 0 4-3 6-7 6H12c-2 0-4-2-4-5z" fill="#38bdf8"/><circle cx="15" cy="20" r="1.8" fill="#fff"/></svg>' },
+      { id: 'candy', label: 'BBH', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><circle cx="20" cy="20" r="9" fill="#bae6fd" stroke="#0ea5e9" stroke-width="2.5"/><path d="M6 15l5 5-5 5M34 15l-5 5 5 5" stroke="#0284c7" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>' },
+      { id: 'ice', label: 'EN-', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M20 7v26M7 20h26M11 11l18 18M29 11L11 29" stroke="#0ea5e9" stroke-width="2.4" stroke-linecap="round"/></svg>' },
+      { id: 'moon', label: '&TEAM', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M25 9a11 11 0 1 0 6 20 9 9 0 1 1-6-20z" fill="#0ea5e9"/></svg>' },
+      { id: 'star', label: 'TXT', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><polygon points="20,7 24,16 33,17 26,23 28,32 20,27 12,32 14,23 7,17 16,16" fill="#38bdf8" stroke="#0284c7" stroke-width="1.8"/></svg>' },
+      { id: 'crown', label: 'ATEEZ', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M8 28L6 14l8 6 6-9 6 9 8-6-2 14H8z" fill="#bae6fd" stroke="#0284c7" stroke-width="2.2" stroke-linejoin="round"/></svg>' },
+      { id: 'bolt', label: 'P1H', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><polygon points="22,6 10,22 19,22 17,34 30,18 21,18" fill="#0ea5e9"/></svg>' },
+      { id: 'heart', label: 'DREAM', svg: '<svg viewBox="0 0 40 40" class="w-8 h-8"><path d="M20 32s-12-7.5-12-15a7 7 0 0 1 12-4.5A7 7 0 0 1 32 17c0 7.5-12 15-12 15z" fill="#38bdf8"/></svg>' }
+    ];
+
+    let memDeck = [];
+    let memFlipped = [];
+    let memMoves = 0;
+    let memPairs = 0;
+    let memLock = false;
+
+    function initMemoryGame() {
+      memDeck = [...MEMORY_ICONS, ...MEMORY_ICONS]
+        .map((c, idx) => ({ ...c, uid: idx, flipped: false, matched: false }))
+        .sort(() => Math.random() - 0.5);
+      memFlipped = [];
+      memMoves = 0;
+      memPairs = 0;
+      memLock = false;
+      document.getElementById('memoryMoves').textContent = '0';
+      document.getElementById('memoryPairs').textContent = '0';
+      renderMemoryGrid();
+    }
+
+    function renderMemoryGrid() {
+      const grid = document.getElementById('memoryGrid');
+      grid.innerHTML = memDeck.map((c, i) => `
+        <button onclick="flipMemoryCard(${i})"
+          class="memory-card rounded-2xl border-2 flex flex-col items-center justify-center p-2 ${c.matched ? 'matched' : (c.flipped ? 'flipped' : 'bg-gradient-to-br from-sky-100 to-blue-100 border-sky-200 hover:border-sky-400')}">
+          ${c.flipped || c.matched ? `${c.svg}<span class="text-[9px] font-extrabold text-sky-700 mt-0.5">${c.label}</span>` : '<span class="text-xl text-sky-400">🩵</span>'}
+        </button>
+      `).join('');
+    }
+
+    function flipMemoryCard(index) {
+      if (memLock) return;
+      const card = memDeck[index];
+      if (!card || card.flipped || card.matched) return;
+      card.flipped = true;
+      memFlipped.push(index);
+      renderMemoryGrid();
+
+      if (memFlipped.length === 2) {
+        memLock = true;
+        memMoves++;
+        document.getElementById('memoryMoves').textContent = memMoves;
+        const [aIdx, bIdx] = memFlipped;
+        if (memDeck[aIdx].id === memDeck[bIdx].id) {
+          memDeck[aIdx].matched = true;
+          memDeck[bIdx].matched = true;
+          memPairs++;
+          document.getElementById('memoryPairs').textContent = memPairs;
+          memFlipped = [];
+          memLock = false;
+          renderMemoryGrid();
+          if (memPairs === 10) {
+            showToast(`🏆 Memory completato in ${memMoves} mosse!`);
+          }
+        } else {
+          setTimeout(() => {
+            memDeck[aIdx].flipped = false;
+            memDeck[bIdx].flipped = false;
+            memFlipped = [];
+            memLock = false;
+            renderMemoryGrid();
+          }, 680);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. GIOCO 5: DREAM GROUP (CREA IL TUO GRUPPO K-POP PERFETTO)
+    // =========================================================================
+    const BUILDER_ROLES = [
+      { key: 'Leader', emoji: '👑', desc: 'Chi guiderà il super-gruppo sul palco e nelle interviste?' },
+      { key: 'Vocalist', emoji: '🎤', desc: 'La voce principale per ritornelli da brividi e high notes!' },
+      { key: 'Dancer', emoji: '🕺', desc: 'Chi comanda il dance break con precisione assoluta?' },
+      { key: 'Rapper', emoji: '🔥', desc: 'Flow micidiale ed energia pura per accendere il pubblico!' },
+      { key: 'Visual', emoji: '✨', desc: 'L\'Ending Fairy definitivo che ferma le telecamere!' }
+    ];
+
+    let builderStep = 0;
+    let builderLineup = [];
+    let builderCurrentChoices = [];
+
+    function initBuilderGame() {
+      builderStep = 0;
+      builderLineup = [];
+      document.getElementById('builderDraftStage').classList.remove('hidden');
+      document.getElementById('builderResultStage').classList.add('hidden');
+      pickBuilderChoices();
+      renderBuilderUI();
+    }
+
+    function pickBuilderChoices() {
+      const pickedNames = new Set(builderLineup.map(x => x.idol.name));
+      const available = ALL_IDOLS.filter(idol => !pickedNames.has(idol.name));
+      builderCurrentChoices = available.sort(() => Math.random() - 0.5).slice(0, 4);
+    }
+
+    function rerollBuilderChoices() {
+      pickBuilderChoices();
+      renderBuilderUI();
+    }
+
+    function selectBuilderIdol(choiceIdx) {
+      const idol = builderCurrentChoices[choiceIdx];
+      if (!idol) return;
+      builderLineup.push({ role: BUILDER_ROLES[builderStep], idol });
+      builderStep++;
+
+      if (builderStep >= BUILDER_ROLES.length) {
+        renderBuilderUI();
+        showBuilderResult();
+      } else {
+        pickBuilderChoices();
+        renderBuilderUI();
+      }
+    }
+
+    function renderBuilderUI() {
+      // Barra Lineup Live
+      const bar = document.getElementById('builderLineupBar');
+      bar.innerHTML = BUILDER_ROLES.map((r, i) => {
+        const chosen = builderLineup[i];
+        const isCurrent = i === builderStep;
+        return `
+          <div class="rounded-2xl p-2.5 border text-center transition ${chosen ? 'bg-sky-50 border-sky-300' : (isCurrent ? 'bg-white border-sky-500 ring-2 ring-sky-200' : 'bg-white/60 border-sky-100 opacity-70')}">
+            <div class="text-[10px] font-extrabold uppercase text-sky-600">${r.emoji} ${r.key}</div>
+            <div class="text-xs font-black text-slate-900 truncate mt-0.5">${chosen ? `${chosen.idol.emoji} ${chosen.idol.name}` : (isCurrent ? 'In scelta...' : '—')}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (builderStep >= BUILDER_ROLES.length) return;
+      const role = BUILDER_ROLES[builderStep];
+      document.getElementById('builderStepBadge').textContent = `Round ${builderStep + 1} / 5`;
+      document.getElementById('builderRoleTitle').textContent = `${role.emoji} Scegli il tuo ${role.key}`;
+      document.getElementById('builderRoleDesc').textContent = role.desc;
+
+      const grid = document.getElementById('builderChoicesGrid');
+      grid.innerHTML = builderCurrentChoices.map((idol, idx) => `
+        <button onclick="selectBuilderIdol(${idx})"
+          class="pc-card bg-white border border-sky-100 hover:border-sky-400 rounded-2xl p-4 text-left flex flex-col justify-between gap-2.5 active:scale-95 transition">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-2xl shrink-0">${idol.emoji}</div>
+            <div class="min-w-0">
+              <div class="text-sm font-black text-slate-900 truncate">${idol.name}</div>
+              <div class="text-[11px] font-bold text-sky-600 truncate">${idol.groupEmoji} ${idol.groupName}</div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-500 line-clamp-2">${idol.role} • ${idol.mbti}</div>
+          <div class="text-[11px] font-extrabold text-sky-600">Scegli come ${role.key} →</div>
+        </button>
+      `).join('');
+    }
+
+    function showBuilderResult() {
+      document.getElementById('builderDraftStage').classList.add('hidden');
+      document.getElementById('builderResultStage').classList.remove('hidden');
+      const cards = document.getElementById('builderFinalCards');
+      cards.innerHTML = builderLineup.map(item => `
+        <div class="bg-white/15 backdrop-blur border border-white/25 rounded-2xl p-3.5 text-center space-y-1">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-100">${item.role.emoji} ${item.role.key}</div>
+          <div class="text-3xl py-1">${item.idol.emoji}</div>
+          <div class="text-sm font-black text-white truncate">${item.idol.name}</div>
+          <div class="text-[10px] font-semibold text-sky-100 truncate">${item.idol.groupName}</div>
+        </div>
+      `).join('');
+      showToast('👑 Il tuo Dream Group è pronto al debutto!');
+    }
+
+    function copyDreamGroupSummary() {
+      const name = (document.getElementById('dreamGroupNameInput').value || 'BLUE NOVA').trim();
+      const lines = builderLineup.map(x => `${x.role.emoji} ${x.role.key}: ${x.idol.name} (${x.idol.groupName})`).join('\n');
+      const text = `👑 Il mio Dream Group K-pop: ${name}\n${lines}`;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 Lineup copiata negli appunti!');
+      } catch (e) {
+        showToast('Impossibile copiare automaticamente.');
+      }
+      ta.remove();
+    }
+
+    // =========================================================================
+    // 10. EVENTI & AVVIO PULITO AL CARICAMENTO DELLA PAGINA
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if ((e.code === 'Space' || e.code === 'ArrowUp') && Platform.running) {
+        e.preventDefault();
+        platformJump();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      resizePlatformCanvas();
+    });
+
+    window.onload = function () {
+      const totalCountEl = document.getElementById('totalIdolsCount');
+      if (totalCountEl) totalCountEl.textContent = ALL_IDOLS.length;
+
+      selectGroup('bnd', false);
+      renderPlatCharPicker();
+      renderSongQuizFilters();
+      openTriviaSetup();
+      initMemoryGame();
+      initBuilderGame();
+      resizePlatformCanvas();
+      showRandomLyric(false);
+      setInterval(() => showRandomLyric(false), 12000);
+
+      const canvas = document.getElementById('platformCanvas');
+      if (canvas) {
+        canvas.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          platformJump();
+        });
+      }
+
+      SoundEngine.updateUI();
+      platformLoop();
+    };
+  </script>
+</body>
+</html>
